@@ -86,6 +86,11 @@ class ACE_FieldRations_Enabled: baseKit {
 class baseKit_ImmersionCigs_Loaded: baseKit {
     addon_dependency = "cigs_core";
     class items {
+        // Immersive Cigs v4.0.0 renamed these (cigs_lighter -> cigs_lighter_zippo, cigs_matches -> cigs_matches_standard).
+        // ACE Arsenal skips classes that don't exist or are hidden, so the old names cover older versions and drop out
+        // on v4.0.0+ (deprecated, scope 1); remove them once v4.0.0 is out for a while.
+        class cigs_lighter_zippo {};
+        class cigs_matches_standard {};
         class cigs_lighter {};
         class cigs_matches {};
         class cigs_voron_cigpack {};
