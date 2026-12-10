@@ -45,7 +45,16 @@ _items append ((_map getOrDefault ["backpacks", []]) apply { [configFile >> "Cfg
 _items = _items select { !isNull (_x#0) };
 
 // Create list of items
-private _lines = ["Content:"];
+private _lines = [];
+
+// Limited crate: show the remaining amount
+private _limit = _map getOrDefault ["limit", 0];
+if (_limit > 0) then {
+    _lines pushBack format [LLSTRING(ui_crateLimitDesc), [_map get "id"] call FUNC(getCrateRemaining), _limit];
+    _lines pushBack "";
+};
+
+_lines pushBack "Content:";
 
 {
     _x params ["_cfg", "_quantity"];

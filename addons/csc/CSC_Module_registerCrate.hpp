@@ -44,6 +44,15 @@ class GVAR(module_registerCrate): Module_F {
             typeName = "STRING";
             defaultValue = "''"; // Because this is an expression, one must have a string within a string to return a string
         };
+        class limit: Edit {
+            control = "EditShort";
+            displayName = CSTRING(module_registerCrate_limit);
+            tooltip = CSTRING(module_registerCrate_limit_tooltip);
+            property = "limit";
+            typeName = "NUMBER";
+            validate = "number";
+            defaultValue = "0";
+        };
 
         class SubCategory_Crate {
             control = "SubCategory";

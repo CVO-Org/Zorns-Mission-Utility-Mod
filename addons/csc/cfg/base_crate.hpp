@@ -7,6 +7,8 @@ class base_crate {
     // description = "Base Description - You shouldnt see this tbh.";
     items[] = {};
 
+    limit = 0; // How many of this crate can be requested per mission. 0 or less = unlimited.
+
     box_class = "C_supplyCrate_F";
     box_empty = "true";
 

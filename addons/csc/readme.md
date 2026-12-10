@@ -14,6 +14,7 @@ Everything can be set up with Eden modules, in `description.ext` or via script.
 - [Reference: Delivery modes](#reference-delivery-modes)
 - [Reference: Destinations](#reference-destinations)
 - [Cooldowns](#cooldowns)
+- [Limited crates](#limited-crates)
 - [Zeus](#zeus)
 - [Scripting API](#scripting-api)
 
@@ -183,6 +184,7 @@ Keys of a crate entry. In config, booleans can be given as `"true"`/`"false"`.
 | `box_class` | `"C_supplyCrate_F"` | Class of the crate object. |
 | `box_empty` | `true` | Removes the default inventory of `box_class` before adding `items`. |
 | `items` | `[]` | Content as `[classname, amount]` pairs. Items, weapons, magazines and backpacks are all listed here. |
+| `limit` | `0` | How many of this crate can be requested per mission. `0` = unlimited. See [Limited crates](#limited-crates). |
 | `ace_medical_facility` | `false` | Crate counts as an ACE medical facility. |
 | `ace_medical_vehicle` | `false` | Crate counts as an ACE medical vehicle. |
 | `ace_repair_facility` | `false` | Crate counts as an ACE repair facility. |
@@ -318,10 +320,30 @@ A dialog asks for easting and northing. Both need the same amount of digits (e.g
 - The remaining cooldown is shown in the dialog and the request button is disabled meanwhile.
 
 
+## Limited crates
+A crate with a `limit` above `0` can only be requested that many times per mission. Set it with the *Limit* attribute of the **Register Crate** module, the `limit` key in `description.ext` or the `"limit"` key of `mum_csc_fnc_registerCrate`.
+
+- Each requested crate counts as one: a request with 3 crates of the same type uses 3 of its limit.
+- The limit belongs to the **crate**, not to an access point. It is shared by all access points and players.
+- The server counts the requests and decides. Crates over the limit are removed from a request and the requesting player gets a hint. If nothing is left, the request is dropped and no cooldown starts.
+- The dialog shows the remaining amount next to the crate name (`Ammo Crate (2 left)`), greys out crates with none left and does not let you select more than are left.
+- The count is kept for the whole mission and works for players joining in progress. Re-registering a crate with the same ID keeps its count.
+
+```cpp
+class my_mortar_crate {
+    displayName = "Mortar Ammunition";
+    box_class = "Box_NATO_AmmoOrd_F";
+    limit = 2;      // can be requested twice per mission
+    items[] = { { "8Rnd_82mm_Mo_shells", 6 } };
+};
+```
+
+
 ## Zeus
 Zeus gets the ACE Zeus interaction **Request Custom Supply Crates** with access to all registered crates, delivery modes and destinations.
 
 - Zeus requests ignore cooldowns and do not start them.
+- Zeus requests ignore crate limits and do not count towards them.
 - For destinations that need player input (map click, grid), the Zeus interface closes and reopens afterwards.
 - Spawned crates and aircraft are added to all curators.
 
@@ -400,13 +422,22 @@ Additional parameters:
 
 Calling it multiple times on the same object adds one interaction per call.
 
+### `mum_csc_fnc_getCrateRemaining`
+Returns how many more of a limited crate can be requested. Works on server and clients.
+```sqf
+// 0: Crate ID <STRING>
+// Returns: remaining amount <NUMBER>, -1 if the crate is unlimited or unknown
+
+["my_mortar_crate"] call mum_csc_fnc_getCrateRemaining;
+```
+
 ### `mum_csc_fnc_createCrate`
 Creates a registered crate directly, without a request. Server only.
 ```sqf
 private _crate = [mum_csc_crates get "my_medical_crate"] call mum_csc_fnc_createCrate;
 _crate setPosATL (player getPos [5, getDir player]);
 ```
-The crate is created near the bottom-left map corner; move it where you need it.
+The crate is created near the bottom-left map corner; move it where you need it. Crates created this way do not count towards a crate's `limit`.
 
 ### Custom delivery modes
 `code` is called on the **server** with `[_request, _parameters]`:

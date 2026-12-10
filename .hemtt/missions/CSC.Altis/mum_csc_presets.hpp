@@ -51,6 +51,24 @@ class mum_csc {
                 { "greenmag_ammo_45ACP_basic_60Rnd", 10}
             };
         };
+
+        // Limited crate: can only be requested twice per mission (Zeus ignores the limit)
+        class test_limitedExplosives: base_crate {
+
+            displayName = "MissionCfg: Limited Crate";
+            scope = 2;
+
+            box_class = "Box_NATO_AmmoOrd_F";
+            box_empty = "true";
+
+            limit = 2;
+
+            items[] = {
+                { "DemoCharge_Remote_Mag", 4 },
+                { "SatchelCharge_Remote_Mag", 2 },
+                { "ACE_Clacker", 2 }
+            };
+        };
     };
 
 

@@ -33,6 +33,7 @@ private _crateData = + GVAR(base_crate);
 { _crateData set [_x, _logic getVariable _x]; } forEach [
     "id",
     "displayName",
+    "limit",
     "items",
     "box_class",
     "box_empty",

@@ -8,6 +8,30 @@
             <Key ID="STR_mum_csc_module_registerAccessPoint">
                 <English>Register Access Point</English>
             </Key>
+            <Key ID="STR_mum_csc_module_registerCrate_limit">
+                <English>Limit</English>
+            </Key>
+            <Key ID="STR_mum_csc_module_registerCrate_limit_tooltip">
+                <English>How many of this crate can be requested per mission. Each requested crate counts as one.\n0 = unlimited.\nZeus requests ignore the limit.</English>
+            </Key>
+            <Key ID="STR_mum_csc_request_limitPartial">
+                <English>Some crates were not delivered, their limit is reached:\n%1</English>
+            </Key>
+            <Key ID="STR_mum_csc_request_limitRefused">
+                <English>Request refused, the crate limit is reached:\n%1</English>
+            </Key>
+            <Key ID="STR_mum_csc_ui_crateLimitDesc">
+                <English>Limited crate: %1 of %2 remaining.</English>
+            </Key>
+            <Key ID="STR_mum_csc_ui_crateNoneLeft">
+                <English>%1 (none left)</English>
+            </Key>
+            <Key ID="STR_mum_csc_ui_crateRemaining">
+                <English>%1 (%2 left)</English>
+            </Key>
+            <Key ID="STR_mum_csc_ui_status_limitExceeded">
+                <English>Not enough of a limited crate left.</English>
+            </Key>
             <Key ID="str_mum_csc_module_registerDeliveryMode_airDropHeli">
                 <English>Register Delivery - Airdrop Helicopter</English>
             </Key>
