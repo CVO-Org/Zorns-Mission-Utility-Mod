@@ -25,6 +25,8 @@ class CfgFunctions {
             class registerCrate {};
             class registerDeliveryMode {};
             class registerDestination {};
+
+            class getCrateRemaining {};
         };
 
 
@@ -89,6 +91,7 @@ class CfgFunctions {
             class ui_request_update_arrows {};
             class ui_request_update_canRequest {};
             class ui_request_update_crate_desc {};
+            class ui_request_update_limits {};
 
             class ui_request_crates_onLBSelChanged {};
             class ui_request_delivery_onSelected {};

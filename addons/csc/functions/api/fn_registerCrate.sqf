@@ -6,7 +6,8 @@
 * Validates the crate ID, merges with base configuration, separates items and backpacks.
 *
 * Arguments:
-* 0: _inputData - Crate configuration hashmap with id, displayName, description, box_class, items, backpacks, etc. <HASHMAP>
+* 0: _inputData - Crate configuration hashmap with id, displayName, description, box_class, items, backpacks, limit, etc. <HASHMAP>
+*                  "limit": how many of this crate can be requested per mission, 0 = unlimited <NUMBER> (default: 0)
 * 1: _overwrite - Replace an already registered entry with the same ID instead of rejecting it <BOOL> (default: false)
 *
 * Return Value:
@@ -48,6 +49,11 @@ _data merge [_inputData, true];
 
 private _displayName = _data get "displayName";
 if !(_displayName isEqualType "") then { _data set ["displayName", str _displayName]; };
+
+// Limit: amount of this crate that can be requested per mission. 0 or less = unlimited.
+private _limit = _data getOrDefault ["limit", 0];
+if !(_limit isEqualType 0) then { WARNING_2("CRATE ID: %1 - limit must be a number, got %2 - set to unlimited",_id,_limit); _limit = 0; };
+_data set ["limit", floor (_limit max 0)];
 
 
 // Seperate Items and Backpacks

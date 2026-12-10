@@ -69,5 +69,6 @@ private _array = [];
 
 // add crate data
 lnbAddArray [ MUM_IDC_CSC_Crates_ListNBox, _array ];
+call FUNC(ui_request_update_limits);
 lbSetCurSel [MUM_IDC_CSC_Crates_ListNBox, 0];
 call FUNC(ui_request_update_crate_desc);

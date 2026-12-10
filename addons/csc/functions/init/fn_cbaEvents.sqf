@@ -38,6 +38,17 @@
 
 [QGVAR(EH_request), FUNC(request_server)] call CBA_fnc_addEventHandler;
 
+// Server refused (some) crates of a request, because their limit was reached
+[
+    QGVAR(EH_requestLimited),
+    {
+        params [ ["_names", [], [[]]], ["_nothingDelivered", false, [false]] ];
+        if !(hasInterface) exitWith {};
+        private _text = [LLSTRING(request_limitPartial), LLSTRING(request_limitRefused)] select _nothingDelivered;
+        hint format [_text, _names joinString ", "];
+    }
+] call CBA_fnc_addEventHandler;
+
 // CBA Events for the registration of Data
 
 [

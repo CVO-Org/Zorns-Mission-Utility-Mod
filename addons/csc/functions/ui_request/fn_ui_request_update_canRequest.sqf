@@ -42,11 +42,23 @@ private _curSel_delivery_mode = _availableDeliveryModes select _curSelIndex;
 private _isZeus = _display getVariable "isZeus";
 private _isCooldown = _curSel_delivery_mode call FUNC(getCooldown) isEqualType 0;
 
+// Any row selected more often than the remaining amount of a limited crate
+private _ctrlList = _display displayCtrl MUM_IDC_CSC_Crates_ListNBox;
+private _limitExceeded = false;
+for "_row" from 0 to ((lnbSize _ctrlList select 0) - 1) do {
+    private _remaining = [_ctrlList lnbData [_row, 0]] call FUNC(getCrateRemaining);
+    if (_remaining >= 0 && { _ctrlList lnbValue [_row, 0] > _remaining }) exitWith { _limitExceeded = true; };
+};
+
 // Disable OK Button if more Crates are selected then maximum possible
 switch (true) do {
     case ( _isCooldown && !_isZeus ): {
         ctrlEnable [MUM_IDC_CSC_ButtonOK, false];
         ctrlSetText [MUM_IDC_CSC_Status, "The selected delivery mode is still on cooldown."];
+    };
+    case ( _limitExceeded && !_isZeus ): {
+        ctrlEnable [MUM_IDC_CSC_ButtonOK, false];
+        ctrlSetText [MUM_IDC_CSC_Status, LLSTRING(ui_status_limitExceeded)];
     };
     case ( _curTotal isEqualTo 0 ): {
         ctrlEnable [MUM_IDC_CSC_ButtonOK, false];
