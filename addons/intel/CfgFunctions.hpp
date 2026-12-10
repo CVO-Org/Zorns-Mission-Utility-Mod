@@ -31,6 +31,7 @@ class CfgFunctions {
 
             class createIntelSubject {};
             class writeIntelDiary {};
+            class showIntelOnMap {};
         };
 
         class summary {

@@ -52,6 +52,8 @@ private _actionCollected = [
     INTEL_ACTION_ICON,
     {
         params ["", "", "_args"];
+        if (SET(openMapOnCollected)) exitWith { [_args select 0] call FUNC(showIntelOnMap); };
+
         private _intelTitle = (missionNamespace getVariable (_args select 0)) getVariable "intelTitle";
         [
             [INTEL_ACTION_ICON, 1.25],

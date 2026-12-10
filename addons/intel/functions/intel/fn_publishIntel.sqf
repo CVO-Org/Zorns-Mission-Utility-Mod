@@ -43,6 +43,9 @@ private _finderName = switch (true) do {
 // Write Intel Diary Entry
 [_id] call FUNC(writeIntelDiary);
 
+// Show the new intel on the map - only for the finder, the others just get the notification
+if (SET(openMapOnFound) && { _finder isEqualTo player }) then { [_id] call FUNC(showIntelOnMap); };
+
 // Remove Intel Action if the object is not being deleted
 private _object = _intelData getVariable "object";
 if !(isNil "_object") then { _object call FUNC(removeintelAction); };
