@@ -149,6 +149,31 @@ Fields are passed in the order of the template in §3. Do not pass any further (
 - Keep `<br/>` for line breaks. Do not put real line breaks inside a string.
 - Do not use `&`, `<` or `>` in the text, other than in `<br/>`. Write "and" instead of `&`.
 
+### Reacting to found intel (only on request)
+
+Only if the user asks for something to happen when intel is found (a marker, a task update, ...): add the handlers in the same `initServer.sqf` code block, after the function calls. Refer to intel items by their variable name as a string. Do not use ids like `mum_intel_0`; they change when intel is added or removed.
+
+```sqf
+// A single item found for the first time
+["mum_intel_api_intelFound", {
+    params ["_id", "_finder", "_object", "_firstFind"];
+    if (!_firstFind) exitWith {};
+    if (_id isEqualTo (["intel_depot_ledger"] call MUM_intel_fnc_getIntelId)) then {
+        // ...
+    };
+}] call CBA_fnc_addEventHandler;
+
+// Every item of an intel group found
+["mum_intel_api_intelGroupFound", {
+    params ["_intelGroup", "_ids", "_finder"];
+    if (_intelGroup isEqualTo "Puesto Crow") then {
+        // ...
+    };
+}] call CBA_fnc_addEventHandler;
+```
+
+To check the state elsewhere: `["intel_depot_ledger"] call MUM_intel_fnc_isIntelFound` and `["Puesto Crow"] call MUM_intel_fnc_isIntelGroupFound`. See the intel readme for all functions and events.
+
 ### Checklist entry
 
 ```
