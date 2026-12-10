@@ -149,7 +149,7 @@ The server decides about every find and stores it in public variables, so the fo
 | `MUM_intel_fnc_getIntelGroupIds`     | intel group name                            | Ids of all intel items of the group                                                       |
 | `MUM_intel_fnc_isIntelGroupFound`    | intel group name, unit (optional)           | Without unit: every item found by anyone. With unit: every item shared with that unit. `false` for an unknown group |
 
-*intel* is the intel object, the variable name of the object, or the intel id. Intel group names are case sensitive.
+*intel* is the intel object, the variable name of the object, or the intel id. Intel group names are case sensitive. Intel with an empty group name (`""`) belongs to no group: the group functions return `false` / `[]` for `""`, and `mum_intel_api_intelGroupFound` is never raised for it.
 
 A **finder** is the unit that completed the action. Units that only received the intel through "Share With" are not finders. An intel item usually has one finder; it has more if it was not shared with everyone and someone else found it too (e.g. "SIDE", and a unit of another side gathered it as well).
 

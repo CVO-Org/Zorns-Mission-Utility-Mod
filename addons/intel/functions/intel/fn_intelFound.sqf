@@ -91,8 +91,9 @@ private _object = _intelData getVariable "object";
 [QGVAR(api_intelFound), [_id, _finder, _object, _firstFind]] call CBA_fnc_localEvent;
 
 // Intel Group fully discovered: this was the first find of this item, and every other item of its group has been found before
-if (_firstFind) then {
-    private _intelGroup = _intelData getVariable "intelGroup";
+// Intel without a group name is not a group
+private _intelGroup = _intelData getVariable ["intelGroup", ""];
+if (_firstFind && { _intelGroup isNotEqualTo "" }) then {
     private _groupIds = [_intelGroup] call FUNC(getIntelGroupIds);
 
     if (_groupIds findIf { !([_x] call FUNC(isIntelFound)) } == -1) then {

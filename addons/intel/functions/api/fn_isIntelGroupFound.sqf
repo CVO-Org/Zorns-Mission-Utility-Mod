@@ -15,7 +15,7 @@
 *           objNull: found by anyone. Unit: shared with this unit.
 *
 * Return Value:
-* Fully found? false for an unknown or empty group <BOOLEAN>
+* Fully found? false for an unknown or empty group, and for "" <BOOLEAN>
 *
 * Example:
 * ["Bomb Makers Hideout"] call MUM_intel_fnc_isIntelGroupFound;
@@ -28,6 +28,9 @@ params [
     ["_intelGroup", "",      [""]       ],
     ["_unit",       objNull, [objNull]  ]
 ];
+
+// Intel without a group name is not a group
+if (_intelGroup isEqualTo "") exitWith { false };
 
 private _ids = [_intelGroup] call FUNC(getIntelGroupIds);
 if (_ids isEqualTo []) exitWith { false };

@@ -12,7 +12,7 @@
 *           Name of the intel group, as set in the module or MUM_intel_fnc_createIntel. Case sensitive.
 *
 * Return Value:
-* Intel IDs, sorted in the order they were created, empty for an unknown group <ARRAY of STRINGs>
+* Intel IDs, sorted in the order they were created, empty for an unknown group or "" <ARRAY of STRINGs>
 *
 * Example:
 * ["Bomb Makers Hideout"] call MUM_intel_fnc_getIntelGroupIds;
@@ -21,6 +21,9 @@
 */
 
 params [ ["_intelGroup", "", [""]] ];
+
+// Intel without a group name is not a group
+if (_intelGroup isEqualTo "") exitWith { [] };
 
 private _catalog = [QGVAR(catalog)] call EFUNC(catalog,getCatalog);
 
