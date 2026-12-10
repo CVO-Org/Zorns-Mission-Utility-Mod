@@ -2,7 +2,8 @@
 
 /*
 * Author: Zorn
-* Removes the ACE intel action from the given object on the local machine.
+* Removes the ACE "gather intel" action from the given object on the local machine.
+* The "Intel already collected" feedback action stays, so the object does not look broken.
 *
 * Arguments:
 * 0: Intel object <OBJECT>
