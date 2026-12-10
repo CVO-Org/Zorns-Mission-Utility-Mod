@@ -16,6 +16,12 @@ class CfgFunctions {
             class createIntelEmail {};
             class createIntelHandwrittenNote {};
             class createIntelMessages {};
+
+            class getIntelId {};
+            class getIntelFinders {};
+            class getIntelGroupIds {};
+            class isIntelFound {};
+            class isIntelGroupFound {};
         };
 
         class intel {

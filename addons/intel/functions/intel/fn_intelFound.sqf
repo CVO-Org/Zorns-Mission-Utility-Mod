@@ -12,6 +12,9 @@
 * Return Value:
 * None
 *
+* Events:
+* Raises the server events "mum_intel_api_intelFound" and, when the find completes an intel group, "mum_intel_api_intelGroupFound". See readme.
+*
 * Example:
 * [QGVAR(EH_intelFound), ["mum_intel_0", player]] call CBA_fnc_serverEvent
 *
@@ -67,8 +70,14 @@ private _targets = switch (toUpper _shareWith) do {
 
 // Always add the finder
 private _foundByUnit = _intelData getVariable "foundByUnit";
+private _firstFind = _foundByUnit isEqualTo [];
 _foundByUnit pushBackUnique _finder;
 _intelData setVariable ["foundByUnit", _foundByUnit, true];
+
+// Log the find - keeps the name, even if the finder disconnects later
+private _foundLog = _intelData getVariable ["foundLog", []];
+_foundLog pushBack [_finder, name _finder, CBA_missionTime];
+_intelData setVariable ["foundLog", _foundLog, true];
 
 _targets pushBackUnique _finder;
 
@@ -76,6 +85,21 @@ _targets pushBackUnique _finder;
 [QGVAR(EH_publishIntel), _this, _targets] call CBA_fnc_targetEvent;
 
 
-// Delete Object - otherwise the action stays available for those who have not received the intel
 private _object = _intelData getVariable "object";
+
+// Public API Events - Server only. Raised before the object is deleted.
+[QGVAR(api_intelFound), [_id, _finder, _object, _firstFind]] call CBA_fnc_localEvent;
+
+// Intel Group fully discovered: this was the first find of this item, and every other item of its group has been found before
+// Intel without a group name is not a group
+private _intelGroup = _intelData getVariable ["intelGroup", ""];
+if (_firstFind && { _intelGroup isNotEqualTo "" }) then {
+    private _groupIds = [_intelGroup] call FUNC(getIntelGroupIds);
+
+    if (_groupIds findIf { !([_x] call FUNC(isIntelFound)) } == -1) then {
+        [QGVAR(api_intelGroupFound), [_intelGroup, _groupIds, _finder]] call CBA_fnc_localEvent;
+    };
+};
+
+// Delete Object - otherwise the action stays available for those who have not received the intel
 if (_intelData getVariable "objectRemove") then { deleteVehicle _object; };

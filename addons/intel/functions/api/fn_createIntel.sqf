@@ -41,6 +41,9 @@
 * Return Value:
 * Success? <BOOLEAN>
 *
+* Events:
+* Raises the server event "mum_intel_api_intelRegistered" with [Intel ID, Object, Intel Group, Intel Title]. See readme.
+*
 * Example:
 * [this, "Secret Documents", "We, the bad guys, will attack the good guys tonight at checkpoint charlie!"] call MUM_intel_fnc_createIntel;
 *
@@ -118,10 +121,21 @@ private _namespace = true call CBA_fnc_createNamespace;
     ["foundByAll",   false  ],
     ["foundBySide",  []     ],
     ["foundByGroup", []     ],
-    ["foundByUnit",  []     ]
+    ["foundByUnit",  []     ],    // Every unit that found the intel
+    ["foundLog",     []     ]     // Each accepted find: [Finder <OBJECT>, Name <STRING>, CBA_missionTime <NUMBER>]
 ];
 
 missionNamespace setVariable [_id, _namespace, true];
+
+// Link the object (and its variable name, if it has one) to the intel id - used by the public API, see FUNC(getIntelId)
+_object setVariable [QGVAR(id), _id, true];
+
+private _varName = vehicleVarName _object;
+if (_varName isNotEqualTo "") then {
+    private _varNames = missionNamespace getVariable [QGVAR(varNames), createHashMap];
+    _varNames set [_varName, _id];
+    missionNamespace setVariable [QGVAR(varNames), _varNames, true];
+};
 
 [ QGVAR(EH_addIntelAction), [_object, _id, _actionTitle, _actionSound, _actionDuration], _object] call CBA_fnc_globalEventJIP;
 
@@ -129,5 +143,19 @@ missionNamespace setVariable [_id, _namespace, true];
 // Update Public Intel Catalog
 _intelCatalog set [_id, _namespace];
 missionNamespace setVariable [QGVAR(catalog), _intelCatalog, true];
+
+// Public API Event - Intel registered. Server only.
+// Intel created by Eden modules is registered during the mission init, before initServer.sqf has run.
+// The event is held back until the mission runs, so handlers added in initServer.sqf receive it as well.
+private _eventArgs = [_id, _object, _intelGroupName, _intelTitle];
+if (time > 0) then {
+    [QGVAR(api_intelRegistered), _eventArgs] call CBA_fnc_localEvent;
+} else {
+    [
+        { time > 0 },
+        { [QGVAR(api_intelRegistered), _this] call CBA_fnc_localEvent; },
+        _eventArgs
+    ] call CBA_fnc_waitUntilAndExecute;
+};
 
 true

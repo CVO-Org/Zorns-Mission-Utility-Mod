@@ -123,6 +123,67 @@ The messages function has no limit on the number of messages. See the function h
 
 [`intel_module_llm_guide.md`](intel_module_llm_guide.md) can have an LLM export intel as these function calls, ready to paste into `initServer.sqf`.
 
+### Intel IDs
+
+Every intel item gets an id when it is created: `mum_intel_0`, `mum_intel_1`, ... in the order of creation. The ids are not stable between edits of a mission, so the functions and events below also accept the intel **object** or the **variable name** of the object (as a string, e.g. `"intel_depot_ledger"`). The variable name keeps working after the object has been deleted ("Remove Object"). Give intel objects a variable name in Eden if you want to refer to them in scripts.
+
+### Found State
+
+The server decides about every find and stores it in public variables, so the found state can be read on **every machine**. On clients it can lag behind the server for a moment.
+
+```sqf
+[intel_depot_ledger] call MUM_intel_fnc_isIntelFound;                   // found by anyone?
+["intel_depot_ledger", player] call MUM_intel_fnc_isIntelFound;         // shared with the player? (own find or "Share With")
+[intel_depot_ledger] call MUM_intel_fnc_getIntelFinders;                // [[finder, name, CBA_missionTime], ...]
+["Bomb Makers Hideout"] call MUM_intel_fnc_isIntelGroupFound;           // every item of the group found by anyone?
+["Bomb Makers Hideout", player] call MUM_intel_fnc_isIntelGroupFound;   // every item of the group shared with the player?
+["Bomb Makers Hideout"] call MUM_intel_fnc_getIntelGroupIds;            // ids of the group, in order of creation
+[intel_depot_ledger] call MUM_intel_fnc_getIntelId;                     // "mum_intel_3", "" if unknown
+```
+
+| Function                             | Arguments                                   | Returns                                                                                   |
+| ------------------------------------ | ------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `MUM_intel_fnc_getIntelId`           | intel                                       | Intel id, `""` if no intel item matches                                                   |
+| `MUM_intel_fnc_isIntelFound`         | intel, unit (optional)                      | Without unit: found by anyone. With unit: shared with that unit                           |
+| `MUM_intel_fnc_getIntelFinders`      | intel                                       | Every find, in order: `[finder, name, CBA_missionTime]`. The finder is `objNull` once the player has left, the name stays |
+| `MUM_intel_fnc_getIntelGroupIds`     | intel group name                            | Ids of all intel items of the group                                                       |
+| `MUM_intel_fnc_isIntelGroupFound`    | intel group name, unit (optional)           | Without unit: every item found by anyone. With unit: every item shared with that unit. `false` for an unknown group |
+
+*intel* is the intel object, the variable name of the object, or the intel id. Intel group names are case sensitive. Intel with an empty group name (`""`) belongs to no group: the group functions return `false` / `[]` for `""`, and `mum_intel_api_intelGroupFound` is never raised for it.
+
+A **finder** is the unit that completed the action. Units that only received the intel through "Share With" are not finders. An intel item usually has one finder; it has more if it was not shared with everyone and someone else found it too (e.g. "SIDE", and a unit of another side gathered it as well).
+
+### Events
+
+Server-side [CBA events](https://github.com/CBATeam/CBA_A3/wiki/Custom-Events-System). Add the handlers in `initServer.sqf`.
+
+| Event                           | Arguments                                         | Raised when |
+| ------------------------------- | ------------------------------------------------- | ----------- |
+| `mum_intel_api_intelRegistered` | `[_id, _object, _intelGroup, _intelTitle]`        | An intel item has been created. Intel created before the mission runs (Eden modules, `initServer.sqf`) is announced once the mission runs, so handlers added in `initServer.sqf` receive it. |
+| `mum_intel_api_intelFound`      | `[_id, _finder, _object, _firstFind]`             | The server has accepted a find, before the object is deleted ("Remove Object"). `_firstFind` is `false` if someone else had found it before. |
+| `mum_intel_api_intelGroupFound` | `[_intelGroup, _ids, _finder]`                    | A find has completed an intel group: every item of the group has been found by anyone. Raised once per group, unless more intel is added to the group later. |
+
+```sqf
+// initServer.sqf
+["mum_intel_api_intelFound", {
+    params ["_id", "_finder", "_object", "_firstFind"];
+    if (!_firstFind) exitWith {};
+
+    if (_id isEqualTo (["intel_depot_ledger"] call MUM_intel_fnc_getIntelId)) then {
+        private _marker = createMarker ["mkr_old_mill", getMarkerPos "old_mill"];
+        _marker setMarkerType "hd_objective";
+        _marker setMarkerText "Old Mill";
+    };
+}] call CBA_fnc_addEventHandler;
+
+["mum_intel_api_intelGroupFound", {
+    params ["_intelGroup", "_ids", "_finder"];
+    if (_intelGroup isEqualTo "Bomb Makers Hideout") then {
+        ["task_hideout", "SUCCEEDED"] call BIS_fnc_taskSetState;
+    };
+}] call CBA_fnc_addEventHandler;
+```
+
 ## Example
 ```sqf
 private _structuredString = "
