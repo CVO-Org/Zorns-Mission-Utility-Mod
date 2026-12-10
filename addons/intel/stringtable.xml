@@ -8,6 +8,18 @@
             <Key ID="STR_MUM_intel_set_default_shareWith_desc">
                 <English>Defines the default "ShareWith" option which controls with whom found intel is being shared.</English>
             </Key>
+            <Key ID="STR_MUM_intel_set_openMapOnCollected">
+                <English>Open map on "Intel already collected"</English>
+            </Key>
+            <Key ID="STR_MUM_intel_set_openMapOnCollected_desc">
+                <English>Using the "Intel already collected" action opens the map with this intel selected. When disabled, only a notification is shown.</English>
+            </Key>
+            <Key ID="STR_MUM_intel_set_openMapOnFound">
+                <English>Open map when picking up intel</English>
+            </Key>
+            <Key ID="STR_MUM_intel_set_openMapOnFound_desc">
+                <English>The player who gathers an intel item gets the map opened with the new intel selected. Players the intel is shared with only get the notification.</English>
+            </Key>
         </Container>
         <Container name="CBA Settings Categories">
             <Key ID="STR_MUM_Intel_set_cat_title">
@@ -38,6 +50,12 @@
             </Key>
         </Container>
         <Container name="Intel Object">
+            <Key ID="STR_MUM_Intel_IntelAlreadyCollected">
+                <English>Intel already collected</English>
+            </Key>
+            <Key ID="STR_MUM_Intel_IntelAlreadyCollected_Hint">
+                <English>You already have this intel: "%1". Check the Intel section of your map.</English>
+            </Key>
             <Key ID="STR_MUM_Intel_PlayerFoundIntel">
                 <English>%1 found intel: "%2"</English>
                 <Italian>% 1 ha trovato il suggerimento "% 2"</Italian>
