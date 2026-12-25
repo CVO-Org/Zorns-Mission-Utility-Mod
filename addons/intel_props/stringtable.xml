@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="mum">
+    <Package name="Intel_Props">
+        <Container name="Editor">
+            <Key ID="STR_mum_intel_props_category">
+                <English>MUM - Intel Props</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_subcategory_journals">
+                <English>Journals</English>
+            </Key>
+        </Container>
+        <Container name="Interaction">
+            <Key ID="STR_mum_intel_props_interactions">
+                <English>Interactions</English>
+            </Key>
+        </Container>
+        <Container name="Looks">
+            <Key ID="STR_mum_intel_props_attribute_model">
+                <English>Model</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_attribute_model_tooltip">
+                <English>Which version of the prop is shown.\nRandom: the server picks one when the mission starts, the editor shows the first.</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_attribute_state">
+                <English>State</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_attribute_state_tooltip">
+                <English>Whether the prop is closed or open at the start.\nA closed prop is opened when a player examines it as intel.</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_attribute_texture">
+                <English>Texture</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_attribute_texture_tooltip">
+                <English>Colour and wear of the prop.\nRandom: the server picks one when the mission starts, the editor shows the first.</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_model_elastic">
+                <English>Hard cover with elastic band</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_model_strap">
+                <English>Soft leather with strap</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_random">
+                <English>Random</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_state_closed">
+                <English>Closed</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_state_open">
+                <English>Open</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_texture_black">
+                <English>Black</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_texture_blood">
+                <English>Worn, bloodstained</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_texture_brown">
+                <English>Brown</English>
+            </Key>
+        </Container>
+        <Container name="Props">
+            <Key ID="STR_mum_intel_props_journal_personal">
+                <English>Journal (Personal)</English>
+            </Key>
+        </Container>
+    </Package>
+</Project>

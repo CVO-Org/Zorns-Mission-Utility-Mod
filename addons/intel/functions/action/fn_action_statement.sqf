@@ -3,6 +3,8 @@
 /*
 * Author: Zorn
 * Statement of the ACE intel action - runs the progress bar with sounds and reports the find to the server on completion.
+* Objects with a "mum_intel_animation" in their config (the name of an animation source, e.g. a journal that opens) play it meanwhile.
+* It is taken back when the player aborts, and stays once the intel has been found.
 * The progress bar is aborted if the player is incapacitated, the object is gone or the intel has been shared with the player in the meantime.
 *
 * Arguments:
@@ -41,6 +43,14 @@ private _actionSounds = switch (toUpper _actionSound) do {
 
 if (_actionSounds isNotEqualTo []) then { _object setVariable [QGVAR(nextTimeForSound), CBA_missionTime]; };
 
+// Open the object while it is being examined
+private _animation = getText (configOf _object >> QGVAR(animation));
+private _animationPhase = 0;
+if (_animation isNotEqualTo "") then {
+    _animationPhase = round (_object animationSourcePhase _animation);
+    _object animateSource [_animation, 1];
+};
+
 
 // ACE Progress Bar
 [
@@ -48,7 +58,7 @@ if (_actionSounds isNotEqualTo []) then { _object setVariable [QGVAR(nextTimeFor
     _actionDuration,
 
     // * 1: Arguments, passed to condition, fail and finish <ARRAY>
-    [_object, _player, _id, _actionSounds],
+    [_object, _player, _id, _actionSounds, _animation, _animationPhase],
 
     // * 2: On Finish: Code called or STRING raised as event. <CODE, STRING>
     {
@@ -65,8 +75,13 @@ if (_actionSounds isNotEqualTo []) then { _object setVariable [QGVAR(nextTimeFor
     // * 3: On Failure: Code called or STRING raised as event. <CODE, STRING>
     {
         params ["_args", "", "", ""];
-        _args params ["_object"];
+        _args params ["_object", "_player", "_id", "", "_animation", "_animationPhase"];
         _object setVariable [QGVAR(nextTimeForSound), nil];
+
+        // Close it again - unless somebody else has shared the intel in the meantime
+        if (_animation isNotEqualTo "" && { !isNull _object } && { !([_player, _id] call FUNC(hasBeenFoundByUnit)) }) then {
+            _object animateSource [_animation, _animationPhase];
+        };
     },
 
     // * 4: Localized Title <STRING> (default: "")

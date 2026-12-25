@@ -25,6 +25,7 @@ This mod contains several frameworks, tools and utilities that I have created in
 - [Ambient Audio Framework](addons/ambient/readme.md)
 - [Diary System (WIP)](addons/diary/readme.md)
 - [Intel System (WIP)](addons/intel/readme.md)
+- [Intel Props](addons/intel_props/readme.md)
 - [Unhide-Layer-Action](addons/ula/readme.md)
 - [Team Management](addons/team/readme.md)
 - [Fonts](addons/fonts/readme.md)
