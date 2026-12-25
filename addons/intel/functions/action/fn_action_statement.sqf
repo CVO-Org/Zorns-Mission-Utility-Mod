@@ -3,6 +3,7 @@
 /*
 * Author: Zorn
 * Statement of the ACE intel action - runs the progress bar with sounds and reports the find to the server on completion.
+* Objects that can open, e.g. a journal, are open meanwhile, see mum_intel_fnc_action_animate.
 * The progress bar is aborted if the player is incapacitated, the object is gone or the intel has been shared with the player in the meantime.
 *
 * Arguments:
@@ -41,6 +42,8 @@ private _actionSounds = switch (toUpper _actionSound) do {
 
 if (_actionSounds isNotEqualTo []) then { _object setVariable [QGVAR(nextTimeForSound), CBA_missionTime]; };
 
+[_object, _player, "start"] call FUNC(action_animate);
+
 
 // ACE Progress Bar
 [
@@ -55,6 +58,9 @@ if (_actionSounds isNotEqualTo []) then { _object setVariable [QGVAR(nextTimeFor
         params ["_args", "", "", ""];
         _args params ["_object", "_player", "_id"];
 
+        // Before the find is shared, or others who examine it as well would close it again
+        [_object, _player, "found"] call FUNC(action_animate);
+
         // Tell Server its been found
         [QGVAR(EH_intelFound), [_id, _player]] call CBA_fnc_serverEvent;
 
@@ -65,7 +71,8 @@ if (_actionSounds isNotEqualTo []) then { _object setVariable [QGVAR(nextTimeFor
     // * 3: On Failure: Code called or STRING raised as event. <CODE, STRING>
     {
         params ["_args", "", "", ""];
-        _args params ["_object"];
+        _args params ["_object", "_player"];
+        [_object, _player, "stop"] call FUNC(action_animate);
         _object setVariable [QGVAR(nextTimeForSound), nil];
     },
 

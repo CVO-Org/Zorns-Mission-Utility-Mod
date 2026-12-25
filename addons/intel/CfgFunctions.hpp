@@ -3,6 +3,7 @@ class CfgFunctions {
         class action {
             file = PATH_TO_FUNC_SUB(action);
 
+            class action_animate {};
             class action_statement {};
             class addIntelAction {};
             class removeintelAction {};

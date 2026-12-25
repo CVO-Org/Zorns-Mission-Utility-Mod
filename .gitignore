@@ -7,3 +7,5 @@ hemtt.exe
 /releases
 
 .hemttprivatekey
+
+__pycache__/

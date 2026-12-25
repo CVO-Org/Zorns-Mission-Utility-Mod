@@ -11,6 +11,8 @@ Requires ACE3 (interaction menu and progress bar) and CBA.
 ## How it works
 
 - **Gathering**: the intel object gets an ACE action. Completing the progress bar reports the find to the server. The progress bar plays body or keyboard sounds, and is aborted if the player goes down or the intel is shared with them in the meantime.
+- **Opening**: objects that can open, such as the journals of [MUM Intel Props](../intel_props/readme.md), open while they are being examined. They close again when the last player stops, and stay open once somebody has found the intel.
+- **Writing**: objects with pages, such as the same journals, show the text of the intel on them.
 - **Sharing**: the server stores who the intel has been shared with and sends it only to those players. The action is hidden for every player who already has the intel.
 - **Object**: with "Remove Object" enabled, the object is deleted once found. Otherwise it stays, and players without access to the intel can still gather it.
 - **Diary**: each piece of intel gets a diary record under "Intel". Intel items with the **same title** are combined into one record, separated by a "NEW INTEL" line.

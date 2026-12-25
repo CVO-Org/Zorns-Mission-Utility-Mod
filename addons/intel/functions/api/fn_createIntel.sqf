@@ -37,6 +37,9 @@
 *           "DEFAULT" will reference CBA Setting defined default.
 *           Defines who the intel is being shared with once it is picked up. See readme.
 *
+* 9: _objectText    <STRING>  <OPTIONAL> <DEFAULT: the content>
+*           What an object with pages shows on them, e.g. a journal. Only used by objects with a "mum_intel_textFunction" in their config.
+*
 *
 * Return Value:
 * Success? <BOOLEAN>
@@ -64,6 +67,8 @@ params [
 
 
 if (isNull _object) exitWith { false };
+
+private _objectText = param [9, _intelContent, [""]];
 
 _actionDuration = _actionDuration max 1;
 
@@ -124,6 +129,12 @@ private _namespace = true call CBA_fnc_createNamespace;
 missionNamespace setVariable [_id, _namespace, true];
 
 [ QGVAR(EH_addIntelAction), [_object, _id, _actionTitle, _actionSound, _actionDuration], _object] call CBA_fnc_globalEventJIP;
+
+// Write the text on the object itself, if it has pages for it
+private _textFunction = getText (configOf _object >> QGVAR(textFunction));
+if (_textFunction isNotEqualTo "") then {
+    [_object, _objectText] call (missionNamespace getVariable [_textFunction, {}]);
+};
 
 
 // Update Public Intel Catalog

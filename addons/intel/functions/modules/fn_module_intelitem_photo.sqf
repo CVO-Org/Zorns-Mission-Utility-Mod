@@ -56,6 +56,18 @@ if (_units isEqualTo []) exitWith {};
     };
     if (_texPath isNotEqualTo "") then { _intelContent = _intelContent + format ["<img width='370' image='%1'/>", _texPath]; };
 
+    // Show a custom image on the object itself, if it can (e.g. the photo of intel_props)
+    private _pictureFunction = getText (configOf _obj >> QGVAR(pictureFunction));
+    if (_pictureFunction isNotEqualTo "") then {
+        private _custom = _logic getVariable [QGVAR(intel_photoCustom), ""];
+        private _picture = switch (_logic getVariable QGVAR(intel_photoSelector)) do {
+            case "CUSTOM":         { [_custom, "\" + _custom] select !((_custom select [0, 1]) in ["", "\", "#"]) };
+            case "CUSTOM_MISSION": { _custom };
+            default                { "" };
+        };
+        if (_picture isNotEqualTo "") then { [_obj, _picture] call (missionNamespace getVariable [_pictureFunction, {}]); };
+    };
+
     private _intelBackside = _logic getVariable QGVAR(intel_backside);
     if (_intelBackside isNotEqualTo "") then { _intelContent = _intelContent + format ["<br/><font face='Caveat' size='25'>%1</font>", _intelBackside]; };
 
@@ -68,7 +80,8 @@ if (_units isEqualTo []) exitWith {};
         _logic getVariable QGVAR(actionTitle),
         _logic getVariable QGVAR(actionDuration),
         _logic getVariable QGVAR(actionSound),
-        _logic getVariable QGVAR(shareWith)
+        _logic getVariable QGVAR(shareWith),
+        [_intelBackside, " "] select (_intelBackside isEqualTo "")     // written on the back of the object. " ": nothing, "" would be illegible handwriting
     ] call FUNC(createIntel)
 } forEach _units;
 

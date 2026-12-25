@@ -65,3 +65,9 @@ mission = "team.VR"
 workshop = [
     "1638341685", # DUI
 ]
+
+
+# Intel prop shots: pictures and checks of the intel props, quits by itself. Chain it last:  hemtt launch default propshots
+# The pictures go to <profile>\Screenshots\mum_intel_props.
+[propshots]
+mission = "propshots.VR"
