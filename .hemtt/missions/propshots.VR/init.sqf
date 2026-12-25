@@ -25,6 +25,7 @@ propshots_fnc_shot = {
     private _frame = diag_frameNo;
     waitUntil { diag_frameNo > _frame + 2 };
     ["shot", _name, str _ok] call propshots_fnc_log;
+    if !( isNil "ace_common_MENU_ppHandle_GUI_BLUR_SCREEN" ) then { ["WARNING", "blurred by an open menu", _name] call propshots_fnc_log; };
     _ok
 };
 
@@ -51,6 +52,9 @@ propshots_fnc_aim = {
     forceWeatherChange;
     showCinemaBorder false;
     cameraEffectEnableHUD false;
+    // the Windows key opens the ACE menu. If the game loses the focus with it, the menu stays open and blurs every picture after it
+    ace_interact_menu_menuBackground = 0;
+    ace_interact_menu_menuBackgroundSelf = 0;
 
     // --- scene: away from the player, on the VR ground
     private _origin = (getPosATL player) vectorAdd [0, 40, 0];
