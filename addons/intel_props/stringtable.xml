@@ -58,6 +58,47 @@
                 <English>Brown</English>
             </Key>
         </Container>
+        <Container name="Pages">
+            <Key ID="STR_mum_intel_props_attribute_drawing">
+                <English>Drawing</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_attribute_drawing_tooltip">
+                <English>The drawing at the bottom of the right page.\nAutomatic: the sketch belongs to the illegible handwriting, with the text of an intel item there is none and the text may use the whole page.</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_attribute_drawingTexture">
+                <English>Drawing Texture</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_attribute_drawingTexture_tooltip">
+                <English>Only for Drawing: Own texture. Path of a texture with a transparent background, twice as wide as high (e.g. 1024 x 512).\nA file of the mission: images\map_ca.paa\nA file of a mod starts with a backslash: \z\mymod\addons\main\map_ca.paa</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_attribute_writing">
+                <English>Writing</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_attribute_writing_tooltip">
+                <English>What is written on the pages.\nAutomatic: the text of the intel module the object is synced to, illegible handwriting without one. The text can be read whenever the journal is open, the editor always shows the handwriting.</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_drawing_auto">
+                <English>Automatic</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_drawing_custom">
+                <English>Own texture</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_drawing_none">
+                <English>None</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_drawing_sketch">
+                <English>Sketch</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_writing_auto">
+                <English>Automatic (text of the intel)</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_writing_handwriting">
+                <English>Illegible handwriting</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_writing_none">
+                <English>Empty pages</English>
+            </Key>
+        </Container>
         <Container name="Props">
             <Key ID="STR_mum_intel_props_journal_personal">
                 <English>Journal (Personal)</English>

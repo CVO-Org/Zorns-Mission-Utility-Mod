@@ -5,6 +5,10 @@ class CfgFunctions {
 
             class initProp {};
             class setLook {};
+            class setText {};
+            class updatePages {};
+            class wrapText {};
+            class writePages {};
         };
     };
 };

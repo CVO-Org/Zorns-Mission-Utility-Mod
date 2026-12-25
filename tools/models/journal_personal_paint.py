@@ -2,7 +2,7 @@
 """
 Paints the textures of the personal journal with numpy and Pillow. Called by journal_personal.py; own work, no outside images.
 
-Covers: brown, black, bloodstained (worn, light leather). Pages: clean and bloodstained. All looks share normal and gloss map.
+Covers: brown, black, bloodstained (worn, light leather). Pages: clean and bloodstained, without writing. All looks share normal and gloss map.
 The handwriting is made of random strokes: it can't be read and belongs to no language.
 Colours are given as linear values, about half as bright as they should look (see the skill arma3-models).
 """
@@ -15,7 +15,7 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from journal_personal import COVER, DATA, NAME, PAGES, SIZE
+from journal_personal import COVER, DATA, DRAW_T, NAME, PAGES, SIZE, TEXT_S, WRITING
 from props import to_paa
 
 SEED = 1995
@@ -198,41 +198,62 @@ def scribble(d, rnd, x, y, x_end, size):
             d.ellipse((x - size, y - 5, x - size + 7, y + 3), fill=220)
 
 
-def writing(d):
-    rnd = random.Random(SEED)
-    for name, lines in (("left", range(2, 27)), ("right", range(2, 15))):
-        x0, y0, x1, y1 = [c * 4 for c in PAGES[name]]
-        inner, outer = 150, 110                                         # wider margin at the gutter
-        a, b = (x0 + outer, x1 - inner) if name == "left" else (x0 + inner, x1 - outer)
-        scribble(d, rnd, b - 460, y0 + 90, b, 24)                       # date
+def writing(name):
+    """Returns the painter of one page's lines, or of the sketch. Same measures as the page in the atlas, times four."""
+    page = WRITING[name][0]
+    x0, y0, x1, y1 = [c * 4 for c in PAGES[page]]
+    a, b = [x0 + s * (x1 - x0) for s in TEXT_S[page]]
+
+    def lines(d):
+        rnd = random.Random(SEED + (page == "right"))
+        scribble(d, rnd, b - 460, y0 + 134, b, 24)                      # date
         paragraph = 0
-        for n in lines:
-            y = y0 + 84 + n * 86
+        for n in range(2, 27 if page == "left" else 17):
+            y = y0 + 124 + n * 86
             paragraph += 1
             if paragraph > 5 and rnd.random() < 0.25:
                 paragraph = 0
                 continue
             end = b - (rnd.randint(200, 900) if paragraph > 4 else rnd.randint(0, 90))
-            scribble(d, rnd, a + (70 if paragraph == 1 else rnd.randint(-8, 14)), y, end, 27)
-        if name == "right":                                             # a sketch: hills, a track, a house, a cross
-            top = y0 + 84 + 16 * 86
-            hill = [(a + t * (b - a) / 40, top + 330 - 210 * abs(math.sin(t / 5.5)) ** 1.5 - rnd.randint(0, 14)) for t in range(41)]
-            d.line(hill, fill=230, width=8, joint="curve")
-            track = [(a + 160 + t * 26, top + 760 - t * 11 + 60 * math.sin(t / 4)) for t in range(36)]
-            for p, q in zip(track[::2], track[1::2]):
-                d.line([p, q], fill=220, width=7)
-            hx, hy = a + 170, top + 640
-            d.line([(hx, hy), (hx, hy - 80), (hx + 55, hy - 130), (hx + 110, hy - 80), (hx + 110, hy), (hx, hy)], fill=235, width=8)
-            cx, cy = track[-1]
-            for s in (-1, 1):
-                d.line([(cx - 46, cy - 46 * s), (cx + 46, cy + 46 * s)], fill=255, width=14)
-            d.ellipse((cx - 90, cy - 84, cx + 94, cy + 88), outline=240, width=8)
+            scribble(d, rnd, a + 14 + (70 if paragraph == 1 else rnd.randint(-8, 14)), y, end, 27)
+
+    def sketch(d):                                                      # hills, a track, a house, a cross
+        rnd = random.Random(SEED)
+        top = y0 + DRAW_T[0] * (y1 - y0) - 40
+        hill = [(a + 10 + t * (b - a - 20) / 40, top + 290 - 180 * abs(math.sin(t / 5.5)) ** 1.5 - rnd.randint(0, 14)) for t in range(41)]
+        d.line(hill, fill=230, width=8, joint="curve")
+        track = [(a + 160 + t * 26, top + 700 - t * 9.5 + 50 * math.sin(t / 4)) for t in range(36)]
+        for p, q in zip(track[::2], track[1::2]):
+            d.line([p, q], fill=220, width=7)
+        hx, hy = a + 170, top + 570
+        d.line([(hx, hy), (hx, hy - 80), (hx + 55, hy - 130), (hx + 110, hy - 80), (hx + 110, hy), (hx, hy)], fill=235, width=8)
+        cx, cy = track[-1]
+        for s in (-1, 1):
+            d.line([(cx - 46, cy - 46 * s), (cx + 46, cy + 46 * s)], fill=255, width=14)
+        d.ellipse((cx - 90, cy - 84, cx + 94, cy + 88), outline=240, width=8)
+    return sketch if name == "drawing" else lines
+
+
+def ink(work):
+    """The default writing: illegible lines and a sketch, each on its own transparent texture."""
+    for name, (page, (t0, t1), u) in WRITING.items():
+        img = Image.new("L", (SIZE * 4, SIZE * 4), 0)
+        writing(name)(ImageDraw.Draw(img))
+        x0, y0, x1, y1 = [c * 4 for c in PAGES[page]]
+        s0, s1 = TEXT_S[page]
+        box = [round(c) for c in (x0 + s0 * (x1 - x0), y0 + t0 * (y1 - y0), x0 + s1 * (x1 - x0), y0 + t1 * (y1 - y0))]
+        width, height = SIZE, SIZE // 2 if name == "drawing" else SIZE
+        part = img.crop(box).resize((round(width * u), height), Image.LANCZOS)
+        alpha = Image.new("L", (width, height), 0)
+        alpha.paste(part, (0, 0))
+        out = srgb(np.ones((height, width, 3)) * np.asarray(INK))
+        out.putalpha(alpha.point(lambda v: int(v * 0.88)))
+        to_paa(out, f"{work}/{name}_ca.png", f"{DATA}/{NAME}_{name}_ca.paa")
 
 
 def pages(work):
     rng = np.random.default_rng(SEED + 2)
     patches, fibre, wave = fractal(rng, 5, 5), fractal(rng, 300, 2), fractal(rng, 4, 2)
-    ink = drawing(writing)
     a = np.ones((SIZE, SIZE, 3)) * np.asarray(PAPER)
     a *= (0.88 + 0.18 * patches + 0.08 * (fibre - 0.5))[..., None]
     shade = np.zeros((SIZE, SIZE))
@@ -248,14 +269,13 @@ def pages(work):
     r = np.hypot(x - 330, y - 520)
     ring = np.exp(-((r - 66) / 3.0) ** 2) * (0.35 + 0.65 * smooth(patches, 0.3, 0.7)) * (x < 448)
     a = mix(a, (0.12, 0.065, 0.025), ring * 0.45)
-    a = mix(a, INK, np.clip(ink * (0.72 + 0.35 * fibre), 0, 1) * 0.9)
     # the edges of the stack: fine lines along it
     ys, xs = rect("edge", PAGES)
     lines = rng.random(ys.stop - ys.start)[:, None] * 0.55 + rng.random((ys.stop - ys.start, 1)) * 0.2
     drift = blur(noise(rng, 40), 2)[ys, xs]
     a[ys, xs] = np.asarray(PAPER) * (0.42 + 0.55 * lines + 0.30 * drift)[..., None] * (1, 0.95, 0.86)
 
-    height = wave * 9 + fibre * 0.35 - blur(ink, 0.6) * 0.5
+    height = wave * 9 + fibre * 0.35
     height[ys, xs] = lines * 1.2
     img = normal_map(height, 0.5).resize((SIZE // 2, SIZE // 2), Image.LANCZOS)
     to_paa(img, f"{work}/pages_nohq.png", f"{DATA}/{NAME}_pages_nohq.paa")
@@ -270,6 +290,7 @@ def main():
     os.makedirs(work, exist_ok=True)
     covers(work)
     pages(work)
+    ink(work)
     print("textures painted, PNGs in", work)
 
 

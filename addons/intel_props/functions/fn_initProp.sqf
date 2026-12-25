@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Gives a prop its look when it is created: what its 3DEN attributes say, a random pick for everything else.
+* Gives a prop its look and pages when it is created: what its 3DEN attributes say, a random pick for every other look.
 * Runs on the server only, so all players see the same. In 3DEN "Random" shows the prop's first look, closed.
 *
 * Arguments:
@@ -27,3 +27,5 @@ if ( isNull _prop || { !isServer && !is3DEN } ) exitWith {};
     _prop getVariable [QGVAR(texture), "RANDOM"],
     _prop getVariable [QGVAR(state),   "RANDOM"]
 ] call FUNC(setLook);
+
+[_prop] call FUNC(updatePages);

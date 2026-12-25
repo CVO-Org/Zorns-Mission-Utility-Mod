@@ -58,7 +58,7 @@ _content = _content + format [ "<br/><font face='Caveat' size='25'>%1</font>", _
 
 // Apply Intel
 private _results = _objects apply {
-    [_x, _intelTitle, _content, _intelGroup, _removeObject, _actionTitle, _actionDuration, _actionSound, _shareWith] call FUNC(createIntel)
+    [_x, _intelTitle, _content, _intelGroup, _removeObject, _actionTitle, _actionDuration, _actionSound, _shareWith, _noteText] call FUNC(createIntel)
 };
 
 !(false in _results)

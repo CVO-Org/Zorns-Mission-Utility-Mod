@@ -3,18 +3,22 @@
 // Every prop describes its looks itself, mum_intel_props_fnc_setLook reads them:
 //   mum_intel_props_models   >> <model>:   animate[] = {{animation source, phase}, ...}  shows this model and hides the others
 //   mum_intel_props_textures >> <texture>: textures[] = one per hiddenSelection
+//   mum_intel_props_pages:   selections and font for the text of the intel and a drawing, see mum_intel_props_fnc_writePages
+//   mum_intel_textFunction:  gets [prop, text] when the prop becomes intel
 //   mum_intel_animation:     the animation source that opens the prop, also used by the intel action (0 = closed, 1 = open)
 
-// One of the look attributes: model, texture or state. "RANDOM" is the default, 3DEN doesn't run expressions of default values:
-// mum_intel_props_fnc_initProp picks one for every value that is not set.
-#define LOOK_ATTRIBUTE(NAME) \
+// 3DEN doesn't run the expressions of default values: mum_intel_props_fnc_initProp takes care of every value that is not set.
+#define PROP_ATTRIBUTE(NAME,CONTROL,DEFAULT) \
     displayName = CSTRING(DOUBLES(attribute,NAME)); \
     tooltip = CSTRING(TRIPLES(attribute,NAME,tooltip)); \
     property = QGVAR(NAME); \
-    control = "Combo"; \
+    control = CONTROL; \
     typeName = "STRING"; \
-    defaultValue = "'RANDOM'"; \
+    defaultValue = DEFAULT; \
     expression = QUOTE(_this setVariable [ARR_3('%s',_value,true)]; if (is3DEN) then { _this call FUNC(initProp) })
+
+// model, texture or state
+#define LOOK_ATTRIBUTE(NAME) PROP_ATTRIBUTE(NAME,"Combo","'RANDOM'")
 
 #define LOOK_RANDOM \
     class random { \
@@ -61,13 +65,30 @@ class CfgVehicles {
         editorPreview = QPATHTOF(data\preview_journal_personal.jpg);
         model = QPATHTOF(data\journal_personal.p3d);
 
-        hiddenSelections[] = {"camo", "pages"};
+        hiddenSelections[] = {"camo", "pages", "text_left", "text_right", "drawing"};
         hiddenSelectionsTextures[] = {
             QPATHTOF(data\journal_personal_brown_co.paa),
-            QPATHTOF(data\journal_personal_pages_co.paa)
+            QPATHTOF(data\journal_personal_pages_co.paa),
+            QPATHTOF(data\journal_personal_text_left_ca.paa),
+            QPATHTOF(data\journal_personal_text_right_ca.paa),
+            QPATHTOF(data\journal_personal_drawing_ca.paa)
         };
 
         EGVAR(intel,animation) = "open";
+        EGVAR(intel,textFunction) = QFUNC(setText);
+
+        // sizes are parts of the texture's height
+        class GVAR(pages) {
+            text[] = {"text_left", "text_right"};
+            drawing = "drawing";
+            font = "Caveat";
+            color = "#1C2140";
+            sizes[] = {0.065, 0.055, 0.046, 0.038};     // the first one the text fits in
+            lineHeight = 1;                             // of a line, times its size
+            width = 0.64;                               // the text faces show the left 0.655 of the texture
+            heights[] = {1, 1};
+            heightAboveDrawing = 0.67;
+        };
 
         class AnimationSources {
             class open {
@@ -154,6 +175,49 @@ class CfgVehicles {
                         value = "open";
                     };
                 };
+            };
+            class GVAR(writing) {
+                PROP_ATTRIBUTE(writing,"Combo","'AUTO'");
+                class Values {
+                    class auto {
+                        name = CSTRING(writing_auto);
+                        value = "AUTO";
+                        default = 1;
+                    };
+                    class handwriting {
+                        name = CSTRING(writing_handwriting);
+                        value = "HANDWRITING";
+                    };
+                    class none {
+                        name = CSTRING(writing_none);
+                        value = "NONE";
+                    };
+                };
+            };
+            class GVAR(drawing) {
+                PROP_ATTRIBUTE(drawing,"Combo","'AUTO'");
+                class Values {
+                    class auto {
+                        name = CSTRING(drawing_auto);
+                        value = "AUTO";
+                        default = 1;
+                    };
+                    class sketch {
+                        name = CSTRING(drawing_sketch);
+                        value = "SKETCH";
+                    };
+                    class none {
+                        name = CSTRING(drawing_none);
+                        value = "NONE";
+                    };
+                    class custom {
+                        name = CSTRING(drawing_custom);
+                        value = "CUSTOM";
+                    };
+                };
+            };
+            class GVAR(drawingTexture) {
+                PROP_ATTRIBUTE(drawingTexture,"Edit","''");
             };
         };
     };

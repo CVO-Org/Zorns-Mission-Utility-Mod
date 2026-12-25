@@ -34,6 +34,9 @@ anims = [{k: v[0] if isinstance(v, list) and v else v for k, v in a.items()}
 points = {n: p["pos"] for p in memory["points"] for n, weight in p["sel"].items() if weight}
 
 
+KINDS = {n for f in visual["faces"] for n, weight in f["sel"].items() if weight} - {a["selection"] for a in anims}   # hidden selections
+
+
 def pose(sources):
     """bone -> function that moves a point of model space, or None if hidden."""
     moves, hidden = {}, set()
@@ -68,6 +71,8 @@ def material(kind, textures, normals):
     gain.inputs["Scale"].default_value = 1.8        # the game shows colours about this much brighter
     link.new(t.outputs["Color"], gain.inputs[0])
     link.new(gain.outputs[0], b.inputs["Base Color"])
+    if kind not in ("camo", "pages"):               # transparent writing
+        link.new(t.outputs["Alpha"], b.inputs["Alpha"])
     if kind in normals:
         tn = n.new("ShaderNodeTexImage")
         tn.image = bpy.data.images.load(normals[kind])
@@ -91,7 +96,8 @@ for shot in job["shots"]:
     verts, faces, uvs, kinds, lowest = [], [], [], [], 1.0
     for f in visual["faces"]:
         sels = {n for n, weight in f["sel"].items() if weight}
-        if sels & hidden:
+        kind = next(k for k in KINDS if k in sels)
+        if sels & hidden or kind not in shot["textures"]:
             continue
         m = next((moves[s] for s in sels if s in moves), Matrix())
         ids = []
@@ -103,7 +109,7 @@ for shot in job["shots"]:
             uvs.append((u, 1 - v))
             ids.append(len(verts) - 1)
         faces.append(ids)
-        kinds.append(0 if "camo" in sels else 1)
+        kinds.append(list(shot["textures"]).index(kind))
     print("SHOT", os.path.basename(shot["out"]), "lowest point %.4f" % lowest)
     mesh = bpy.data.meshes.new("prop")
     mesh.from_pydata(verts, [], faces)
@@ -113,7 +119,7 @@ for shot in job["shots"]:
         poly.use_smooth = False
         for li in poly.loop_indices:
             layer.data[li].uv = uvs[mesh.loops[li].vertex_index]
-    for kind in ("camo", "pages"):
+    for kind in shot["textures"]:
         mesh.materials.append(material(kind, shot["textures"], shot.get("normals", {})))
     obj = bpy.data.objects.new("prop", mesh)
     scene.collection.objects.link(obj)

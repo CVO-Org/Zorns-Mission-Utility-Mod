@@ -17,10 +17,22 @@ Double-click an object in the editor:
 | Model     | Random, or one of its models   |
 | Texture   | Random, or one of its textures |
 | State     | Random, closed or open         |
+| Writing   | Automatic, illegible handwriting or empty pages |
+| Drawing   | Automatic, sketch, none or own texture |
+| Drawing Texture | Path of the own texture: transparent background, twice as wide as high. Files of a mod start with a backslash, all others are files of the mission |
 
-All of them are `Random` by default: the server picks when the object is created, so all players see the same. The editor shows the first model and texture, closed.
+Model, Texture and State are `Random` by default: the server picks when the object is created, so all players see the same. The editor shows the first model and texture, closed.
 
 A closed object opens while a player examines it as intel. It closes again when the player aborts, and stays open once the intel has been found.
+
+
+## Writing
+
+Synced to an intel module, the journal shows the text of the intel on its pages. `Intel Item - Basic` and `Intel Item - Handwritten Note` write only their text, without the grey description. The other modules write their whole content without its formatting. Without a text the pages show illegible handwriting and a sketch.
+
+- The text is written in the largest of four sizes with which it fits on both pages. What is still too long ends with `...`; the map entry always has the full text.
+- With `Automatic`, the sketch is only there with the illegible handwriting. With a drawing, the text of the right page ends above it.
+- **The text can be read whenever the journal is open**, also by players who don't have the intel yet. Set State to `Closed`, or Writing to `Illegible handwriting`, to keep it secret until somebody examines the journal.
 
 
 ## Scripting
@@ -28,6 +40,9 @@ A closed object opens while a player examines it as intel. It closes again when 
 ```sqf
 // object, model, texture, state. "RANDOM" picks one, "" keeps the current one. Global effect, run it on one machine
 [_journal, "elastic", "blood", "open"] call mum_intel_props_fnc_setLook;
+
+// object, text, drawing ("AUTO", "SKETCH", "NONE" or a path). Server only, global effect
+[_journal, "14.03.<br/>The white truck came again.", "images\my_drawing_ca.paa"] call mum_intel_props_fnc_setText;
 ```
 
 | Model     | Texture | State    |

@@ -1,5 +1,6 @@
 // Intel prop shots: pictures of the intel props, in Screenshots\mum_intel_props\<name>.png:
 //   journal_<model>_<texture>_<state>   every look; journal_spine, _standing, _10m, _moving_1/2, _vanilla, _random
+//   pages_<case>                        text of an intel item on the pages
 // Also checks looks, random picks and the animation of the intel action: "check|<name>|PASSED or FAILED|<value>" lines.
 // The RPT gets "[MUM][propshots] ..." lines: one "shot|<name>|true" per picture, "done|true" at the end.
 // Screenshots need HDR quality >= 16 and no -profiles parameter. The screenshot command leaves out the UI.
@@ -124,6 +125,44 @@ propshots_fnc_aim = {
     ["size", abs ((_hi select 1) - (_lo select 1) - 0.21) < 0.02, [_lo, _hi]] call propshots_fnc_check;
     ["unknown name is refused", !([_prop, "nonsense"] call mum_intel_props_fnc_setLook)] call propshots_fnc_check;
 
+    // text on the pages: short, long, with special characters, above a drawing, empty, and the handwriting again
+    private _short = "14.03. - The white truck came again tonight. Four crates, no papers. Marek says to let it through and ask nothing.<br/><br/>16.03. - They moved the radio to the OLD MILL.";
+    private _long = _short;
+    for "_i" from 1 to 5 do { _long = _long + "<br/><br/>" + str (16 + _i) + ".03. - Nothing on the road all day. The new officer counts the fuel cans every evening and writes the number down twice."; };
+    private _special = "<font color='#ff0000'>Tags are gone</font><br/>He said ""wait"", 50% (maybe), a\b; c, d #5<br/>äöüß ÄÖÜ é ñ č ř ž<br/>Привет, мост<br/>Donaudampfschifffahrtsgesellschaftskapitänsmütze";
+    private _pages = createVehicle [_class, [0, 0, 0], [], 0, "CAN_COLLIDE"];
+    _pages setPosATL (_origin vectorAdd [-3, 0, 0]);
+    _spawned pushBack _pages;
+    [_cam, _pages modelToWorld [-0.075, -0.12, 0.33], _pages modelToWorld [-0.075, 0, 0], 0.7] call propshots_fnc_aim;
+    {
+        _x params ["_name", "_look", "_text", "_drawing"];
+        ([_pages] + _look + ["open"]) call mum_intel_props_fnc_setLook;
+        [_pages, _text, _drawing] call mum_intel_props_fnc_setText;
+        uiSleep 1.5;
+        ["pages_" + _name] call propshots_fnc_shot;
+        ["textures " + _name, "true", (getObjectTextures _pages) select [2, 3]] call propshots_fnc_log;
+    } forEach [
+        ["short",       ["strap", "brown"],   _short,   "AUTO"],
+        ["long",        ["elastic", "black"], _long,    "AUTO"],
+        ["cut",         ["strap", "blood"],   _long + "<br/>" + _long + "<br/>" + _long, "AUTO"],
+        ["special",     ["strap", "brown"],   _special, "AUTO"],
+        ["sketch",      ["strap", "brown"],   _long,    "SKETCH"],
+        ["own_drawing", ["strap", "brown"],   _short,   "#(argb,8,8,3)color(1,0,0,0.3,ca)"],
+        ["handwriting", ["strap", "brown"],   "",       "AUTO"]
+    ];
+    _pages setVariable ["mum_intel_props_writing", "NONE", true];
+    [_pages] call mum_intel_props_fnc_updatePages;
+    uiSleep 1;
+    ["pages_empty"] call propshots_fnc_shot;
+    ["empty pages", (getObjectTextures _pages) select [2, 3] isEqualTo ["", "", ""], (getObjectTextures _pages) select [2, 3]] call propshots_fnc_check;
+
+    // an intel item writes its text, but not its description
+    private _note = [[-3, 1, 0], ["strap", "brown", "open"]] call _fnc_create;
+    [_note, "Test", "Note", "GREY DESCRIPTION", "The Bridge Is Mined"] call mum_intel_fnc_createIntelHandwrittenNote;
+    uiSleep 1;
+    private _written = (getObjectTextures _note) select 2;
+    ["the intel's text is on the pages, with its capitals", "The Bridge Is Mined" in _written && { !("GREY" in _written) }, _written] call propshots_fnc_check;
+
     // random looks: 24 new props must show every choice, and each a valid one
     private _looks = [];
     for "_i" from 0 to 23 do {
@@ -147,7 +186,7 @@ propshots_fnc_aim = {
     // the intel action opens the journal, closes it when aborted, and leaves it open once found
     [_prop, "Test title", "Test content"] call mum_intel_fnc_createIntel;
     uiSleep 0.5;
-    private _id = "mum_intel_0";
+    private _id = "mum_intel_1";     // the note above is mum_intel_0
     [_prop, player, [_id, "Examine", "BODY", 8]] call mum_intel_fnc_action_statement;
     uiSleep 3;
     ["examining opens it", _prop animationSourcePhase "open" > 0.9, _prop animationSourcePhase "open"] call propshots_fnc_check;

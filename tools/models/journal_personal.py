@@ -10,6 +10,9 @@ One model holds both covers; "hide_a" / "hide_b" hide one of them:
     b: hard cover with a flat spine, an elastic band and a ribbon bookmark
 "open" (0..1) undoes the strap or band, then turns the front cover and the first pages over to the left.
 
+What is written on the pages lies on faces of its own just above the paper, so scripts can change it: "text_left", "text_right"
+(the left part of a square texture, see TEXT_U: procedural text keeps its proportions only on square ones) and "drawing" (2:1).
+
 The closed book lies on its back cover, origin in the middle on the ground, spine at -x, top of the pages at +z.
 """
 
@@ -39,7 +42,7 @@ JOINT = 0.005                       # axis of the cover, left of the pages: leav
 SPINE = {"a": 0.004, "b": 0.0008}   # how far each spine is rounded
 RIB = 0.001
 STRAP_Z, STRAP_W, STRAP_T, STRAP_L = 0.0, 0.009, 0.0014, 0.050
-BAND_X, BAND_W, BAND_T = R - 0.022, 0.006, 0.0008
+BAND_X, BAND_W, BAND_T = R - 0.0125, 0.006, 0.0008
 SINK = T - SPLIT - 0.0002           # the band comes to rest on the right pages
 MASS = 0.5
 
@@ -53,6 +56,14 @@ COVER = dict(front_a=(8, 8, 308, 428), front_b=(316, 8, 616, 428), back=(624, 8,
              spine_a=(316, 436, 376, 856), spine_b=(384, 436, 444, 856), strap=(452, 436, 482, 736), button=(520, 436, 560, 476),
              band=(520, 504, 544, 924), ribbon=(552, 504, 576, 924))
 PAGES = dict(left=(8, 8, 448, 630), right=(456, 8, 896, 630), edge=(8, 640, 1016, 700))
+
+
+# writing on the pages: part of the page (from the left, from the top) and the part of the texture's width it shows
+PAGE_W, PAGE_H = W - M, H - 2 * M
+TEXT_S, TEXT_T = {"left": (0.0625, 0.915), "right": (0.085, 0.9375)}, (0.03, 0.97)
+TEXT_U = (TEXT_S["left"][1] - TEXT_S["left"][0]) * PAGE_W / ((TEXT_T[1] - TEXT_T[0]) * PAGE_H)
+DRAW_T = (TEXT_T[1] - (TEXT_S["right"][1] - TEXT_S["right"][0]) * PAGE_W / 2 / PAGE_H, TEXT_T[1])
+WRITING = {"text_left": ("left", TEXT_T, TEXT_U), "text_right": ("right", TEXT_T, TEXT_U), "drawing": ("right", DRAW_T, 1.0)}
 
 
 def region(atlas, name):
@@ -149,6 +160,30 @@ def pages(lod, leaf, steps, look, sels):
                  [e(0, y_far / T), e(1, y_far / T), e(1, level(x) / T), e(0, level(x) / T)], *look, sels)
 
 
+def writing(lod, name, steps, height):
+    """A transparent face that follows the facets of pages()."""
+    page, (t0, t1), u = WRITING[name]
+    leaf, x1, zt = page == "left", R - M, H / 2 - M
+    up = -1 if leaf else 1
+    s0, s1 = TEXT_S[page]
+    if leaf:
+        s0, s1 = 1 - s1, 1 - s0                                     # measured from the gutter, like x
+    xa, xb = L + s0 * (x1 - L), L + s1 * (x1 - L)
+    facets = [L + (x1 - L) * (i / steps) ** 2.2 for i in range(steps + 1)]
+    level = lambda x: SPLIT - up * 0.0035 * math.exp(-(x - L) / 0.009)
+
+    def on_facet(x):
+        a, b = next((a, b) for a, b in zip(facets, facets[1:]) if a <= x <= b + 1e-9)
+        return level(a) + (level(b) - level(a)) * (x - a) / (b - a) + up * height
+    z0, z1 = zt - t1 * PAGE_H, zt - t0 * PAGE_H
+    xs = [xa] + [x for x in facets if xa + 1e-5 < x < xb - 1e-5] + [xb]
+    s = lambda x: u * ((xb - x) if leaf else (x - xa)) / (xb - xa)
+    look = ("%s%s_%s_ca.paa" % (PREFIX, NAME, name), "%s%s_ink.rvmat" % (PREFIX, NAME), {name} | ({"leaf"} if leaf else set()))
+    for a, b in zip(xs, xs[1:]):
+        lod.face([(a, on_facet(a), z0), (b, on_facet(b), z0), (b, on_facet(b), z1), (a, on_facet(a), z1)], (0, up, 0),
+                 [(s(a), 1), (s(b), 1), (s(b), 0), (s(a), 0)], *look)
+
+
 def strip(lod, f, lo, hi, long_axis, look, sels):
     """A box whose texture runs along one axis of the band's region."""
     def uv(ax, x, y, z):
@@ -204,8 +239,8 @@ def visual(detail):
         strip(lod, g, (xl + 0.0001, 0.0, z0 + 0.0001), (xh - 0.0001, SINK + 0.001, z1 - 0.0001), 1, cover_look, {"camo", "fixed_b"})
 
     # b: ribbon between the pages, falls over the lower edge onto the ground
-    g, xl, xh = f("ribbon"), L + 0.030, L + 0.035
-    path = [(H / 2 - 0.005, SPLIT + 0.0003), (-H / 2 + M, SPLIT + 0.0003), (-H / 2 + 0.001, SPLIT - 0.0008), (-H / 2 - 0.004, SPLIT - 0.005),
+    g, xl, xh = f("ribbon"), L + 0.0065, L + 0.0115        # in the gutter, clear of the writing
+    path = [(H / 2 - 0.005, SPLIT - 0.0007), (-H / 2 + M, SPLIT - 0.0007), (-H / 2 + 0.001, SPLIT - 0.0015), (-H / 2 - 0.004, SPLIT - 0.005),
             (-H / 2 - 0.007, 0.004), (-H / 2 - 0.012, 0.0010), (-H / 2 - 0.034, 0.0005)]
     shift = [0, 0, 0, 0.0008, 0.002, 0.004, 0.012]
     for i, ((za, ya), (zb, yb)) in enumerate(zip(path, path[1:])):
@@ -217,6 +252,10 @@ def visual(detail):
             for tri in ((0, 1, 2), (0, 2, 3)):
                 q = [g(0, ta), g(1, ta), g(1, tb), g(0, tb)]
                 lod.face([(ps[k][0], ps[k][1] - (0.00015 if sign < 0 else 0), ps[k][2]) for k in tri], [c * sign for c in nrm], [q[k] for k in tri], *cover_look, {"camo", "fixed_b"})
+
+    # last: transparent faces are drawn over what comes before them
+    for name, height in (("text_left", 0.00015), ("text_right", 0.00015), ("drawing", 0.00025)):
+        writing(lod, name, {1: 10, 2: 4}[detail], height)
     return lod
 
 
@@ -327,7 +366,7 @@ class CfgModels {{
     }};
     class {NAME}: Default {{
         skeletonName = "mum_intel_props_{NAME}_skeleton";
-        sections[] = {{"camo", "pages"}};
+        sections[] = {{"camo", "pages", "text_left", "text_right", "drawing"}};
         class Animations {{
 {anims}
         }};
@@ -346,6 +385,7 @@ def main():
     base = PREFIX + NAME
     write_text(os.path.join(DATA, NAME + "_cover.rvmat"), rvmat(SOURCE, base + "_cover_nohq.paa", base + "_cover_smdi.paa", 0.35, 50))
     write_text(os.path.join(DATA, NAME + "_pages.rvmat"), rvmat(SOURCE, base + "_pages_nohq.paa", None, 0.05, 10, "1.1,0.1"))
+    write_text(os.path.join(DATA, NAME + "_ink.rvmat"), rvmat(SOURCE, None, None, 0.02, 10, "1.1,0.1"))
     write_text(os.path.join(DATA, "fire_paper.rvmat"), fire_rvmat(SOURCE, "wood"))
     if "--no-paint" not in sys.argv:
         import journal_personal_paint
