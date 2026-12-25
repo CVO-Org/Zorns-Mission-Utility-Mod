@@ -53,15 +53,15 @@ private _lines = [];
         if (_line isNotEqualTo "") then { _lines pushBack _line; };
 
         // a word that is longer than a line is cut; by characters, select would cut letters like "ä" in half
-        _line = "";
+        private _letters = [];
         {
-            private _letter = toString [_x];
-            if (_line isNotEqualTo "" && { (_line + _letter) call _fnc_width > _limit }) then {
-                _lines pushBack _line;
-                _line = "";
+            if (_letters isNotEqualTo [] && { toString (_letters + [_x]) call _fnc_width > _limit }) then {
+                _lines pushBack toString _letters;
+                _letters = [];
             };
-            _line = _line + _letter;
+            _letters pushBack _x;
         } forEach toArray _word;
+        _line = toString _letters;
     } forEach (_x splitString (" " + toString [9]));
     _lines pushBack _line;
 } forEach _paragraphs;
