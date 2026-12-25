@@ -1,5 +1,6 @@
 // Intel prop shots: pictures of the intel props, in Screenshots\mum_intel_props\<name>.png:
 //   journal_<model>_<texture>_<state>   every look; journal_spine, _standing, _10m, _moving_1/2, _vanilla, _random
+//   <prop>_<model>_<texture>_<state>    the other props, <prop>_text with the text of an intel item
 //   pages_<case>                        text of an intel item on the pages
 // Also checks looks, random picks and the animation of the intel action: "check|<name>|PASSED or FAILED|<value>" lines.
 // The RPT gets "[MUM][propshots] ..." lines: one "shot|<name>|true" per picture, "done|true" at the end.
@@ -162,6 +163,48 @@ propshots_fnc_aim = {
     uiSleep 1;
     private _written = (getObjectTextures _note) select 2;
     ["the intel's text is on the pages, with its capitals", "The Bridge Is Mined" in _written && { !("GREY" in _written) }, _written] call propshots_fnc_check;
+
+    // the other props: every texture, both models, closed and open, and a text on those with pages
+    {
+        _x params ["_type", "_models", "_textures", "_distance", "_hasPages", "_length"];
+        private _other = createVehicle ["mum_intel_props_" + _type, [0, 0, 0], [], 0, "CAN_COLLIDE"];
+        _other setPosATL (_origin vectorAdd [-6 - _forEachIndex, 0, 0]);
+        _spawned pushBack _other;
+        {
+            private _texture = _x;
+            private _textureIndex = _forEachIndex;
+            {
+                private _model = _models select ((_textureIndex + _forEachIndex) % 2);
+                [_other, _model, _texture, _x] call mum_intel_props_fnc_setLook;
+                private _forward = ([0, 0.2] select (_x == "open")) * _distance;
+                [_cam, _other modelToWorld [_distance * 0.25, _forward - _distance * 0.7, _distance * 0.75], _other modelToWorld [0, _forward, 0], 0.7] call propshots_fnc_aim;
+                uiSleep 1;
+                [[_type, _model, _texture, _x] joinString "_"] call propshots_fnc_shot;
+            } forEach ["closed", "open"];
+        } forEach _textures;
+
+        if (_hasPages) then {
+            [_other, "", "", "open"] call mum_intel_props_fnc_setLook;
+            [_other, _long] call mum_intel_props_fnc_setText;
+            uiSleep 1.5;
+            [_type + "_text"] call propshots_fnc_shot;
+        };
+
+        (boundingBoxReal [_other, "Geometry"]) params ["_low", "_high"];
+        [_type + " size", abs ((_high select 1) - (_low select 1) - _length) < 0.02, [_low, _high]] call propshots_fnc_check;
+        [_type + " action point", _other selectionPosition "action" isNotEqualTo [0, 0, 0], _other selectionPosition "action"] call propshots_fnc_check;
+        _other animateSource ["open", 0, true];
+        uiSleep 0.3;
+        _other animateSource ["open", 1];
+        uiSleep 3;
+        [_type + " opens", _other animationSourcePhase "open" > 0.99, _other animationSourcePhase "open"] call propshots_fnc_check;
+    } forEach [
+        ["notepad",   ["spiral", "glued"],        ["olive", "sand", "worn"],     0.40, true,  0.148],
+        ["letter",    ["pointed", "straight"],    ["white", "kraft", "airmail"], 0.50, true,  0.114],
+        ["note",      ["folded", "torn"],         ["squared", "plain", "blood"], 0.45, true,  0.105],
+        ["clipboard", ["board", "box"],           ["brown", "olive", "black"],   0.85, true,  0.322],
+        ["recorder",  ["dictaphone", "cassette"], ["black", "silver", "worn"],   0.45, false, 0.118]
+    ];
 
     // random looks: 24 new props must show every choice, and each a valid one
     private _looks = [];

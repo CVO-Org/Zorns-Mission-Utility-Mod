@@ -20,11 +20,111 @@
 // model, texture or state
 #define LOOK_ATTRIBUTE(NAME) PROP_ATTRIBUTE(NAME,"Combo","'RANDOM'")
 
+#define ATTRIBUTE_VALUE(TYPE,NAME) \
+    class NAME { \
+        name = CSTRING(DOUBLES(TYPE,NAME)); \
+        value = QUOTE(NAME); \
+    }
+
 #define LOOK_RANDOM \
     class random { \
         name = CSTRING(random); \
         value = "RANDOM"; \
         default = 1; \
+    }
+
+#define ATTRIBUTE_MODEL(A,B) \
+    class GVAR(model) { \
+        LOOK_ATTRIBUTE(model); \
+        class Values { \
+            LOOK_RANDOM; \
+            ATTRIBUTE_VALUE(model,A); \
+            ATTRIBUTE_VALUE(model,B); \
+        }; \
+    }
+
+#define ATTRIBUTE_TEXTURE(A,B,C) \
+    class GVAR(texture) { \
+        LOOK_ATTRIBUTE(texture); \
+        class Values { \
+            LOOK_RANDOM; \
+            ATTRIBUTE_VALUE(texture,A); \
+            ATTRIBUTE_VALUE(texture,B); \
+            ATTRIBUTE_VALUE(texture,C); \
+        }; \
+    }
+
+#define ATTRIBUTE_STATE \
+    class GVAR(state) { \
+        LOOK_ATTRIBUTE(state); \
+        class Values { \
+            LOOK_RANDOM; \
+            ATTRIBUTE_VALUE(state,closed); \
+            ATTRIBUTE_VALUE(state,open); \
+        }; \
+    }
+
+#define ATTRIBUTE_WRITING \
+    class GVAR(writing) { \
+        PROP_ATTRIBUTE(writing,"Combo","'AUTO'"); \
+        class Values { \
+            class auto { \
+                name = CSTRING(writing_auto); \
+                value = "AUTO"; \
+                default = 1; \
+            }; \
+            ATTRIBUTE_VALUE(writing,handwriting); \
+            ATTRIBUTE_VALUE(writing,none); \
+        }; \
+    }
+
+#define ATTRIBUTE_DRAWING \
+    class GVAR(drawing) { \
+        PROP_ATTRIBUTE(drawing,"Combo","'AUTO'"); \
+        class Values { \
+            class auto { \
+                name = CSTRING(drawing_auto); \
+                value = "AUTO"; \
+                default = 1; \
+            }; \
+            ATTRIBUTE_VALUE(drawing,sketch); \
+            ATTRIBUTE_VALUE(drawing,none); \
+            ATTRIBUTE_VALUE(drawing,custom); \
+        }; \
+    }; \
+    class GVAR(drawingTexture) { \
+        PROP_ATTRIBUTE(drawingTexture,"Edit","''"); \
+    }
+
+// every model holds two versions of the prop, the sources hide_a and hide_b hide one of them
+#define PROP_MODELS(A,B) \
+    class GVAR(models) { \
+        class A { \
+            animate[] = {{"hide_a", 0}, {"hide_b", 1}}; \
+        }; \
+        class B { \
+            animate[] = {{"hide_a", 1}, {"hide_b", 0}}; \
+        }; \
+    }
+
+#define PROP_ANIMATIONS(PERIOD) \
+    EGVAR(intel,animation) = "open"; \
+    class AnimationSources { \
+        class open { \
+            source = "user"; \
+            animPeriod = PERIOD; \
+            initPhase = 0; \
+        }; \
+        class hide_a { \
+            source = "user"; \
+            animPeriod = 0; \
+            initPhase = 0; \
+        }; \
+        class hide_b { \
+            source = "user"; \
+            animPeriod = 0; \
+            initPhase = 1; \
+        }; \
     }
 
 class CBA_Extended_EventHandlers_base;
@@ -74,9 +174,21 @@ class CfgVehicles {
             QPATHTOF(data\journal_personal_drawing_ca.paa)
         };
 
-        EGVAR(intel,animation) = "open";
-        EGVAR(intel,textFunction) = QFUNC(setText);
+        PROP_ANIMATIONS(2);
+        PROP_MODELS(strap,elastic);
+        class GVAR(textures) {
+            class brown {
+                textures[] = {QPATHTOF(data\journal_personal_brown_co.paa), QPATHTOF(data\journal_personal_pages_co.paa)};
+            };
+            class black {
+                textures[] = {QPATHTOF(data\journal_personal_black_co.paa), QPATHTOF(data\journal_personal_pages_co.paa)};
+            };
+            class blood {
+                textures[] = {QPATHTOF(data\journal_personal_blood_co.paa), QPATHTOF(data\journal_personal_pages_blood_co.paa)};
+            };
+        };
 
+        EGVAR(intel,textFunction) = QFUNC(setText);
         // sizes are parts of the texture's height
         class GVAR(pages) {
             text[] = {"text_left", "text_right"};
@@ -90,135 +202,256 @@ class CfgVehicles {
             heightAboveDrawing = 0.67;
         };
 
-        class AnimationSources {
-            class open {
-                source = "user";
-                animPeriod = 2;
-                initPhase = 0;
-            };
-            class hide_a {
-                source = "user";
-                animPeriod = 0;
-                initPhase = 0;
-            };
-            class hide_b {
-                source = "user";
-                animPeriod = 0;
-                initPhase = 1;
-            };
+        class Attributes {
+            ATTRIBUTE_MODEL(strap,elastic);
+            ATTRIBUTE_TEXTURE(brown,black,blood);
+            ATTRIBUTE_STATE;
+            ATTRIBUTE_WRITING;
+            ATTRIBUTE_DRAWING;
+        };
+    };
+
+    class GVAR(notepad): GVAR(base) {
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(notepad);
+        editorSubcategory = QGVAR(subcategory_journals);
+        editorPreview = QPATHTOF(data\preview_notepad.jpg);
+        model = QPATHTOF(data\notepad.p3d);
+
+        hiddenSelections[] = {"camo", "pages", "text_1", "drawing"};
+        hiddenSelectionsTextures[] = {
+            QPATHTOF(data\notepad_olive_co.paa),
+            QPATHTOF(data\notepad_pages_co.paa),
+            QPATHTOF(data\notepad_text_1_ca.paa),
+            QPATHTOF(data\notepad_drawing_ca.paa)
         };
 
-        class GVAR(models) {
-            class strap {
-                animate[] = {{"hide_a", 0}, {"hide_b", 1}};
-            };
-            class elastic {
-                animate[] = {{"hide_a", 1}, {"hide_b", 0}};
-            };
-        };
-
+        PROP_ANIMATIONS(1.5);
+        PROP_MODELS(spiral,glued);
         class GVAR(textures) {
-            class brown {
-                textures[] = {QPATHTOF(data\journal_personal_brown_co.paa), QPATHTOF(data\journal_personal_pages_co.paa)};
+            class olive {
+                textures[] = {QPATHTOF(data\notepad_olive_co.paa), QPATHTOF(data\notepad_pages_co.paa)};
             };
-            class black {
-                textures[] = {QPATHTOF(data\journal_personal_black_co.paa), QPATHTOF(data\journal_personal_pages_co.paa)};
+            class sand {
+                textures[] = {QPATHTOF(data\notepad_sand_co.paa), QPATHTOF(data\notepad_pages_co.paa)};
+            };
+            class worn {
+                textures[] = {QPATHTOF(data\notepad_worn_co.paa), QPATHTOF(data\notepad_pages_worn_co.paa)};
+            };
+        };
+
+        EGVAR(intel,textFunction) = QFUNC(setText);
+        // sizes are parts of the texture's height
+        class GVAR(pages) {
+            text[] = {"text_1"};
+            drawing = "drawing";
+            font = "Caveat";
+            color = "#1C2140";
+            sizes[] = {0.07, 0.06, 0.05, 0.042};     // the first one the text fits in
+            lineHeight = 1;                             // of a line, times its size
+            width = 0.67;                               // the text face shows the left 0.688 of the texture
+            heights[] = {1};
+            heightAboveDrawing = 0.64;
+        };
+
+        class Attributes {
+            ATTRIBUTE_MODEL(spiral,glued);
+            ATTRIBUTE_TEXTURE(olive,sand,worn);
+            ATTRIBUTE_STATE;
+            ATTRIBUTE_WRITING;
+            ATTRIBUTE_DRAWING;
+        };
+    };
+
+    class GVAR(letter): GVAR(base) {
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(letter);
+        editorSubcategory = QGVAR(subcategory_documents);
+        editorPreview = QPATHTOF(data\preview_letter.jpg);
+        model = QPATHTOF(data\letter.p3d);
+
+        hiddenSelections[] = {"camo", "pages", "text_1", "text_2"};
+        hiddenSelectionsTextures[] = {
+            QPATHTOF(data\letter_white_co.paa),
+            QPATHTOF(data\letter_pages_co.paa),
+            QPATHTOF(data\letter_text_1_ca.paa),
+            QPATHTOF(data\letter_text_2_ca.paa)
+        };
+
+        PROP_ANIMATIONS(2.5);
+        PROP_MODELS(pointed,straight);
+        class GVAR(textures) {
+            class white {
+                textures[] = {QPATHTOF(data\letter_white_co.paa), QPATHTOF(data\letter_pages_co.paa)};
+            };
+            class kraft {
+                textures[] = {QPATHTOF(data\letter_kraft_co.paa), QPATHTOF(data\letter_pages_co.paa)};
+            };
+            class airmail {
+                textures[] = {QPATHTOF(data\letter_airmail_co.paa), QPATHTOF(data\letter_pages_co.paa)};
+            };
+        };
+
+        EGVAR(intel,textFunction) = QFUNC(setText);
+        // sizes are parts of the texture's height
+        class GVAR(pages) {
+            text[] = {"text_1", "text_2"};
+            drawing = "";
+            font = "Caveat";
+            color = "#1C2140";
+            sizes[] = {0.085, 0.07, 0.058, 0.05};     // the first one the text fits in
+            lineHeight = 1;                             // of a line, times its size
+            width = 0.98;
+            heights[] = {0.72, 0.72};
+        };
+
+        class Attributes {
+            ATTRIBUTE_MODEL(pointed,straight);
+            ATTRIBUTE_TEXTURE(white,kraft,airmail);
+            ATTRIBUTE_STATE;
+            ATTRIBUTE_WRITING;
+        };
+    };
+
+    class GVAR(note): GVAR(base) {
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(note);
+        editorSubcategory = QGVAR(subcategory_documents);
+        editorPreview = QPATHTOF(data\preview_note.jpg);
+        model = QPATHTOF(data\note.p3d);
+
+        hiddenSelections[] = {"pages", "text_1", "text_2", "drawing"};
+        hiddenSelectionsTextures[] = {
+            QPATHTOF(data\note_squared_co.paa),
+            QPATHTOF(data\note_text_1_ca.paa),
+            QPATHTOF(data\note_text_2_ca.paa),
+            QPATHTOF(data\note_drawing_ca.paa)
+        };
+
+        PROP_ANIMATIONS(1.5);
+        PROP_MODELS(folded,torn);
+        class GVAR(textures) {
+            class squared {
+                textures[] = {QPATHTOF(data\note_squared_co.paa)};
+            };
+            class plain {
+                textures[] = {QPATHTOF(data\note_plain_co.paa)};
             };
             class blood {
-                textures[] = {QPATHTOF(data\journal_personal_blood_co.paa), QPATHTOF(data\journal_personal_pages_blood_co.paa)};
+                textures[] = {QPATHTOF(data\note_blood_co.paa)};
+            };
+        };
+
+        EGVAR(intel,textFunction) = QFUNC(setText);
+        // sizes are parts of the texture's height
+        class GVAR(pages) {
+            text[] = {"text_1", "text_2"};
+            drawing = "drawing";
+            font = "Caveat";
+            color = "#1C2140";
+            sizes[] = {0.085, 0.07, 0.058, 0.05};     // the first one the text fits in
+            lineHeight = 1;                             // of a line, times its size
+            width = 0.98;
+            heights[] = {0.72, 0.72};
+            heightAboveDrawing = 0.31;
+        };
+
+        class Attributes {
+            ATTRIBUTE_MODEL(folded,torn);
+            ATTRIBUTE_TEXTURE(squared,plain,blood);
+            ATTRIBUTE_STATE;
+            ATTRIBUTE_WRITING;
+            ATTRIBUTE_DRAWING;
+        };
+    };
+
+    class GVAR(clipboard): GVAR(base) {
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(clipboard);
+        editorSubcategory = QGVAR(subcategory_documents);
+        editorPreview = QPATHTOF(data\preview_clipboard.jpg);
+        model = QPATHTOF(data\clipboard.p3d);
+
+        hiddenSelections[] = {"camo", "pages", "text_1", "drawing"};
+        hiddenSelectionsTextures[] = {
+            QPATHTOF(data\clipboard_brown_co.paa),
+            QPATHTOF(data\clipboard_pages_co.paa),
+            QPATHTOF(data\clipboard_text_1_ca.paa),
+            QPATHTOF(data\clipboard_drawing_ca.paa)
+        };
+
+        PROP_ANIMATIONS(2);
+        PROP_MODELS(board,box);
+        class GVAR(textures) {
+            class brown {
+                textures[] = {QPATHTOF(data\clipboard_brown_co.paa), QPATHTOF(data\clipboard_pages_co.paa)};
+            };
+            class olive {
+                textures[] = {QPATHTOF(data\clipboard_olive_co.paa), QPATHTOF(data\clipboard_pages_co.paa)};
+            };
+            class black {
+                textures[] = {QPATHTOF(data\clipboard_black_co.paa), QPATHTOF(data\clipboard_pages_blood_co.paa)};
+            };
+        };
+
+        EGVAR(intel,textFunction) = QFUNC(setText);
+        // sizes are parts of the texture's height
+        class GVAR(pages) {
+            text[] = {"text_1"};
+            drawing = "drawing";
+            font = "Caveat";
+            color = "#1C2140";
+            sizes[] = {0.05, 0.042, 0.035, 0.029};     // the first one the text fits in
+            lineHeight = 1;                             // of a line, times its size
+            width = 0.70;                               // the text face shows the left 0.72 of the texture
+            heights[] = {1};
+            heightAboveDrawing = 0.63;
+        };
+
+        class Attributes {
+            ATTRIBUTE_MODEL(board,box);
+            ATTRIBUTE_TEXTURE(brown,olive,black);
+            ATTRIBUTE_STATE;
+            ATTRIBUTE_WRITING;
+            ATTRIBUTE_DRAWING;
+        };
+    };
+
+    class GVAR(recorder): GVAR(base) {
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(recorder);
+        editorSubcategory = QGVAR(subcategory_audio);
+        editorPreview = QPATHTOF(data\preview_recorder.jpg);
+        model = QPATHTOF(data\recorder.p3d);
+
+        hiddenSelections[] = {"camo"};
+        hiddenSelectionsTextures[] = {
+            QPATHTOF(data\recorder_black_co.paa)
+        };
+
+        PROP_ANIMATIONS(1.2);
+        PROP_MODELS(dictaphone,cassette);
+        class GVAR(textures) {
+            class black {
+                textures[] = {QPATHTOF(data\recorder_black_co.paa)};
+            };
+            class silver {
+                textures[] = {QPATHTOF(data\recorder_silver_co.paa)};
+            };
+            class worn {
+                textures[] = {QPATHTOF(data\recorder_worn_co.paa)};
             };
         };
 
         class Attributes {
-            class GVAR(model) {
-                LOOK_ATTRIBUTE(model);
-                class Values {
-                    LOOK_RANDOM;
-                    class strap {
-                        name = CSTRING(model_strap);
-                        value = "strap";
-                    };
-                    class elastic {
-                        name = CSTRING(model_elastic);
-                        value = "elastic";
-                    };
-                };
-            };
-            class GVAR(texture) {
-                LOOK_ATTRIBUTE(texture);
-                class Values {
-                    LOOK_RANDOM;
-                    class brown {
-                        name = CSTRING(texture_brown);
-                        value = "brown";
-                    };
-                    class black {
-                        name = CSTRING(texture_black);
-                        value = "black";
-                    };
-                    class blood {
-                        name = CSTRING(texture_blood);
-                        value = "blood";
-                    };
-                };
-            };
-            class GVAR(state) {
-                LOOK_ATTRIBUTE(state);
-                class Values {
-                    LOOK_RANDOM;
-                    class closed {
-                        name = CSTRING(state_closed);
-                        value = "closed";
-                    };
-                    class open {
-                        name = CSTRING(state_open);
-                        value = "open";
-                    };
-                };
-            };
-            class GVAR(writing) {
-                PROP_ATTRIBUTE(writing,"Combo","'AUTO'");
-                class Values {
-                    class auto {
-                        name = CSTRING(writing_auto);
-                        value = "AUTO";
-                        default = 1;
-                    };
-                    class handwriting {
-                        name = CSTRING(writing_handwriting);
-                        value = "HANDWRITING";
-                    };
-                    class none {
-                        name = CSTRING(writing_none);
-                        value = "NONE";
-                    };
-                };
-            };
-            class GVAR(drawing) {
-                PROP_ATTRIBUTE(drawing,"Combo","'AUTO'");
-                class Values {
-                    class auto {
-                        name = CSTRING(drawing_auto);
-                        value = "AUTO";
-                        default = 1;
-                    };
-                    class sketch {
-                        name = CSTRING(drawing_sketch);
-                        value = "SKETCH";
-                    };
-                    class none {
-                        name = CSTRING(drawing_none);
-                        value = "NONE";
-                    };
-                    class custom {
-                        name = CSTRING(drawing_custom);
-                        value = "CUSTOM";
-                    };
-                };
-            };
-            class GVAR(drawingTexture) {
-                PROP_ATTRIBUTE(drawingTexture,"Edit","''");
-            };
+            ATTRIBUTE_MODEL(dictaphone,cassette);
+            ATTRIBUTE_TEXTURE(black,silver,worn);
+            ATTRIBUTE_STATE;
         };
     };
 };
