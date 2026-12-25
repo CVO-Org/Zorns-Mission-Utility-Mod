@@ -156,6 +156,10 @@ def check(path, roots):
             elif volume > 0:
                 say("ERROR", f"{n}: inside out")
 
+        if n.startswith("shadow"):
+            other = sum(1 for f in l["faces"] if len(f["verts"]) != 3)
+            if other:
+                say("ERROR", f"{n}: {other} faces are no triangles, the game leaves them out")
         if solid and not n.startswith("shadow"):
             comps = sorted(s for s in on if re.fullmatch(r"(?i)component\d+", s))
             loose = sum(1 for p in l["points"] if not any(p["sel"].get(c) for c in comps))

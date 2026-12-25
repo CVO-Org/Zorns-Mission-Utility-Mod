@@ -18,7 +18,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from props import DATA, PREFIX, SIZE, Lod, Prop, overlay, region, rvmat, sheet, slab, to_paa, write_model_cfg, write_text    # noqa: E402
+from props import DATA, PREFIX, SIZE, Lod, Prop, block, overlay, region, rvmat, sheet, slab, to_paa, write_model_cfg, write_text    # noqa: E402
 
 SOURCE = "tools/models/clipboard.py"
 BOARDS = {"a": (0.230, 0.322, 0.0032, 0.010), "b": (0.236, 0.328, 0.026, 0.005)}        # w, h, thickness, corner
@@ -69,8 +69,9 @@ def prop():
         moves["form_" + v] = [(f"form_{v}_axis", "rotation", 0, 1, math.pi + more)]
     w, h, _, _ = BOARDS["a"]
     return Prop("clipboard", visual, [((-w / 2, 0, -h / 2), (w / 2, 0.008, h / 2), None)],
-                {k + v: "" for v in "ab" for k in ("board_", "clip_", "form_")}, axes, moves,
-                {v: ["board_" + v, "clip_" + v, "form_" + v] for v in "ab"}, ("camo", "pages", "text_1", "drawing"), 0.4, (0, 0.03, 0))
+                {k + v: "" for k in ("board_", "clip_", "form_") for v in "ab"}, axes, moves,
+                {v: ["board_" + v, "clip_" + v, "form_" + v] for v in "ab"}, ("camo", "pages", "text_1", "drawing"), 0.4, (0, 0.03, 0),
+                shadow=[block(w, h, .0008, y - .0008, "board_" + v) for v, (w, h, y, _) in BOARDS.items()])
 
 
 def paint(work):

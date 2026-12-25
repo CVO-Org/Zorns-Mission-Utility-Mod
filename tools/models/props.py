@@ -83,6 +83,9 @@ class Lod:
                 self.face(pts, n, [uv(ax, *p) for p in pts], tex, mat, sels)
 
     def out(self, res, props=(), mass=None, sharp=False, uv=True):
+        if res == SHADOW:       # the game leaves out every other polygon: "Shadow polygon doesn't have 3 vertices"
+            self.faces = [dict(f, verts=[f["verts"][0], f["verts"][i], f["verts"][i + 1]], spare=[[0, 0, 0.0, 0.0]])
+                          for f in self.faces for i in range(1, len(f["verts"]) - 1)]
         names = sorted({n for s in self.psel for n in s})
         pts = [dict(pos=p, flag=0, sel={n: 1 for n in s}, mass=mass / len(self.points) if mass else None)
                for p, s in zip(self.points, self.psel)]
@@ -102,6 +105,11 @@ class Lod:
 
 
 # ---------- shapes ----------
+
+def block(w, h, y0, y1, bone, inset=.003):
+    """A shadow box around the middle, inset from the edges of a part w x h."""
+    return (-w / 2 + inset, y0, -h / 2 + inset), (w / 2 - inset, y1, h / 2 - inset), bone
+
 
 SIZE = 1024         # of every texture atlas, pixels
 
@@ -220,6 +228,14 @@ def turn_over(axes, moves, v, thick, lift):
 
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "addons", "intel_props", "data"))
 PREFIX = "zrn\\mum\\addons\\intel_props\\data\\"
+ADDON = "intel_props"
+
+
+def use_addon(name):
+    """Builds into another addon than intel_props. Call it right after the import, before DATA and PREFIX are used."""
+    global DATA, PREFIX, ADDON
+    DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "addons", name, "data"))
+    PREFIX, ADDON = f"zrn\\mum\\addons\\{name}\\data\\", name
 
 
 class Prop:
@@ -229,16 +245,20 @@ class Prop:
     bones:  {bone: parent or ""}, those of the boxes first
     axes:   {name: (from, to)}
     moves:  {bone: [(axis, "rotation" or "translation", from, to (parts of "open"), value)]}
+    fire:   the material of the fire geometry
+    shadow: [(lo, hi, bone)] if the variants need their own, [] for something as flat as paper. Must stay inside the visible model,
+            also below recesses. Without it: the boxes, a little smaller
     variants: {letter: [bones]}, hidden by the animation source hide_<letter>
     """
 
-    def __init__(self, name, visual, boxes, bones, axes, moves, variants, sections, mass, action):
+    def __init__(self, name, visual, boxes, bones, axes, moves, variants, sections, mass, action, fire="fire_paper", shadow=None):
         self.name, self.visual, self.boxes, self.bones, self.axes, self.moves = name, visual, boxes, bones, axes, moves
-        self.variants, self.sections, self.mass, self.action = variants, sections, mass, action
+        self.variants, self.sections, self.mass, self.action, self.fire = variants, sections, mass, action, fire
+        self.shadow = shadow
 
-    def solid(self, material="", component=True, shrink=0.0):
+    def solid(self, material="", component=True, shrink=0.0, boxes=None):
         lod = Lod()
-        for k, (lo, hi, bone) in enumerate(self.boxes, 1):
+        for k, (lo, hi, bone) in enumerate(boxes or self.boxes, 1):
             m = [min(shrink, (b - a) / 4) for a, b in zip(lo, hi)]
             lod.box([a + d for a, d in zip(lo, m)], [b - d for b, d in zip(hi, m)], "", material,
                     ({f"Component{k:02d}"} if component else set()) | ({bone} if bone else set()))
@@ -256,12 +276,16 @@ class Prop:
 
     def save(self):
         auto = (("autocenter", "0"),)
-        lods = [self.visual(1).out(1, auto), self.visual(2).out(2), self.visual(3).out(3)]
-        lods.append(self.solid(component=False, shrink=0.0015).out(SHADOW, sharp=True))
+        dark = (("lodnoshadow", "1"),) if self.shadow == [] else ()
+        lods = [self.visual(1).out(1, auto + dark), self.visual(2).out(2, dark), self.visual(3).out(3, dark)]
+        if self.shadow is None:
+            lods.append(self.solid(component=False, shrink=0.0015).out(SHADOW, sharp=True))
+        elif self.shadow:
+            lods.append(self.solid(component=False, boxes=self.shadow).out(SHADOW, sharp=True))
         lods.append(self.solid().out(GEOMETRY, auto + (("class", "house"), ("map", "hide")), self.mass, True))
         lods.append(self.memory().out(MEMORY, uv=False))
         lods.append(self.solid().out(VIEW_GEOMETRY, sharp=True))
-        lods.append(self.solid(PREFIX + "fire_paper.rvmat").out(FIRE_GEOMETRY, sharp=True))
+        lods.append(self.solid(PREFIX + self.fire + ".rvmat").out(FIRE_GEOMETRY, sharp=True))
         os.makedirs(DATA, exist_ok=True)
         mlod.save(dict(version=257, lods=lods), os.path.join(DATA, self.name + ".p3d"))
 
@@ -285,12 +309,12 @@ def animation(name, values):
 
 
 def cfg_part(name, bones, sections, anims):
-    skeleton = f"""    class mum_intel_props_{name}_skeleton: Default {{
+    skeleton = f"""    class mum_{ADDON}_{name}_skeleton: Default {{
         skeletonBones[] = {{{bones}}};
     }};
 """
     model = f"""    class {name}: Default {{
-        skeletonName = "mum_intel_props_{name}_skeleton";
+        skeletonName = "mum_{ADDON}_{name}_skeleton";
         sections[] = {{{", ".join(f'"{s}"' for s in sections)}}};
         class Animations {{
 {anims}
@@ -302,7 +326,7 @@ def cfg_part(name, bones, sections, anims):
 
 def write_model_cfg(name, part):
     """All models of a folder share one model.cfg: every builder leaves its part in tools/models/cfg and writes the whole file again."""
-    parts = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cfg")
+    parts = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cfg", *([] if ADDON == "intel_props" else [ADDON]))
     os.makedirs(parts, exist_ok=True)
     for kind, text in zip(("skeleton", "model"), part):
         write_text(os.path.join(parts, f"{name}.{kind}.hpp"), text)

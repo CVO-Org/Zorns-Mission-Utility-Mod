@@ -16,7 +16,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from props import DATA, PREFIX, Lod, Prop, rvmat, to_paa, write_model_cfg, write_text       # noqa: E402
+from props import DATA, PREFIX, Lod, Prop, block, rvmat, to_paa, write_model_cfg, write_text       # noqa: E402
 from recorder import flat, paint_tapes, shell, tape_masks                                   # noqa: E402
 
 CASE = {"a": dict(w=0.1090, h=0.0700, t=0.0165, r=0.0022, door=(-.0515, .0515, -.0325, .0325), deep=.0140, lid=.0022, tape=(.1004, .0638)),
@@ -45,7 +45,8 @@ def prop():
     moves = {"lid_" + v: [(f"lid_{v}_axis", "rotation", 0, 1, -rest(d))] for v, d in CASE.items()}
     a = CASE["a"]
     return Prop("cassette", visual, [((-a["w"] / 2, 0, -a["h"] / 2), (a["w"] / 2, a["t"], a["h"] / 2), None)],
-                {k + v: "" for k in ("base_", "lid_") for v in "ab"}, axes, moves, {v: ["base_" + v, "lid_" + v] for v in "ab"}, ("camo",), .1, (0, .02, 0))
+                {k + v: "" for k in ("base_", "lid_") for v in "ab"}, axes, moves, {v: ["base_" + v, "lid_" + v] for v in "ab"}, ("camo",), .1, (0, .02, 0),
+                shadow=[block(d["w"], d["h"], .0008, d["t"] - d["deep"] - .0005, "base_" + v) for v, d in CASE.items()])
 
 
 def paint(work):

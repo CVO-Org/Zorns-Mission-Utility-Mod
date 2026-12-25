@@ -51,7 +51,7 @@ def prop():
     (w, h), *_ = PHOTO["a"]
     bones = {"lift_a": "", "card_a": "lift_a", "lift_b": "", "card_b": "lift_b"}
     return Prop("photo", visual, [((-w, 0, -h), (w, 0.004, h), None)], bones, axes, moves, {"a": ["card_a"], "b": ["card_b"]},
-                ("picture", "camo", "text_1"), 0.05, (0, 0.01, 0))
+                ("picture", "camo", "text_1"), 0.05, (0, 0.01, 0), shadow=[])
 
 
 def scenes(work, names):

@@ -82,7 +82,7 @@ def prop():
              "sheet": [("slide_axis", "translation", .30, .65, 0.96)], "sheet_top": [("fold_axis", "rotation", .62, 1, 3.09)]}
     bones = {"sheet": "", "sheet_top": "sheet", "flap_a": "", "flap_b": "", "envelope_a": "", "envelope_b": ""}
     return Prop("letter", visual, [((-0.081, 0, -0.057), (0.081, 0.006, 0.057), None)], bones, axes, moves,
-                {"a": ["envelope_a", "flap_a"], "b": ["envelope_b", "flap_b"]}, ("camo", "pages", "text_1", "text_2"), 0.1, (0, 0.01, 0))
+                {"a": ["envelope_a", "flap_a"], "b": ["envelope_b", "flap_b"]}, ("camo", "pages", "text_1", "text_2"), 0.1, (0, 0.01, 0), shadow=[])
 
 
 # ---------- textures ----------

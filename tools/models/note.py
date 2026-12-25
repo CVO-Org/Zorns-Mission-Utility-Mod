@@ -82,7 +82,7 @@ def prop():
     return Prop("note", visual, [((-SW / 2, 0, -SH / 2), (SW / 2, 0.004, SH / 2), None)],
                 {"sheet_a": "", "sheet_a_top": "sheet_a", "sheet_b": ""}, {"fold_axis": ((-0.07, y, SH / 2), (0.07, y, SH / 2))},
                 {"sheet_a_top": [("fold_axis", "rotation", 0, 1, 3.07)]}, {"a": ["sheet_a", "sheet_a_top"], "b": ["sheet_b"]},
-                ("pages", "text_1", "text_2", "drawing"), 0.05, (0, 0.01, 0))
+                ("pages", "text_1", "text_2", "drawing"), 0.05, (0, 0.01, 0), shadow=[])
 
 
 def crossroads(d):

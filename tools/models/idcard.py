@@ -63,7 +63,7 @@ def prop():
     moves = {"cover_a": [("cover_axis", "rotation", 0, 1, math.pi)]}
     turn_over(axes, moves, "b", 0.0006 + CT, .043)
     return Prop("idcard", visual, [((-W / 2, 0, -H / 2), (W / 2, .004, H / 2), None)], {"base_a": "", "cover_a": "", "lift_b": "", "card_b": "lift_b"},
-                axes, moves, {"a": ["base_a", "cover_a"], "b": ["card_b"]}, ("picture", "camo", "text_1"), 0.08, (0, .01, 0))
+                axes, moves, {"a": ["base_a", "cover_a"], "b": ["card_b"]}, ("picture", "camo", "text_1"), 0.08, (0, .01, 0), shadow=[])
 
 
 def paint(work):

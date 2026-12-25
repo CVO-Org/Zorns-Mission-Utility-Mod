@@ -15,7 +15,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from device import light_up, materials, paint_device, paint_numbers, screen         # noqa: E402
-from props import PREFIX, Lod, Prop, region, slab, write_model_cfg                  # noqa: E402
+from props import PREFIX, Lod, Prop, block, region, slab, write_model_cfg                  # noqa: E402
 from recorder import flat                                                           # noqa: E402
 
 TEXT_V = 0.42
@@ -75,7 +75,7 @@ def prop():
     parts = {"a": ["body_a", "lit_a", "key_a"], "b": ["body_b", "lit_b", "key_b", "antenna_b"]}
     order = ["body_a", "body_b", "lit_a", "lit_b", "antenna_b", "key_a", "key_b"]
     return Prop("phone", visual, [((-a["w"] / 2, 0, -a["h"] / 2), (a["w"] / 2, a["t"], a["h"] / 2), None)], {b: "" for b in order}, axes, moves, parts,
-                ("camo", "text_1"), .4, (0, .035, 0))
+                ("camo", "text_1"), .4, (0, .035, 0), shadow=[block(d["w"], d["h"], .0045, d["t"] - .0045, "body_" + v, .005) for v, d in PHONE.items()])
 
 
 def paint(work):

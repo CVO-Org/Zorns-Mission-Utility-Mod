@@ -14,7 +14,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from device import light_up, materials, paint_device, paint_numbers, screen         # noqa: E402
-from props import PREFIX, Lod, Prop, region, slab, write_model_cfg                  # noqa: E402
+from props import PREFIX, Lod, Prop, block, region, slab, write_model_cfg                  # noqa: E402
 from recorder import flat                                                           # noqa: E402
 
 TEXT_V = 0.36
@@ -51,7 +51,7 @@ def prop():
     a = PAGER["a"]
     return Prop("pager", visual, [((-a["w"] / 2, 0, -a["h"] / 2), (a["w"] / 2, a["t"], a["h"] / 2), None)],
                 {k + v: "" for k in ("body_", "lit_", "key_") for v in "ab"}, axes, moves, {v: [k + v for k in ("body_", "lit_", "key_")] for v in "ab"},
-                ("camo", "text_1"), .1, (0, .02, 0))
+                ("camo", "text_1"), .1, (0, .02, 0), shadow=[block(d["w"], d["h"], .0025, d["t"] - .0040, "body_" + v, .004) for v, d in PAGER.items()])
 
 
 def paint(work):

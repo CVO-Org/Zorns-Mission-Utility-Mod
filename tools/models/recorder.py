@@ -18,7 +18,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from props import DATA, PREFIX, SIZE, Lod, Prop, outline, region, rvmat, to_paa, write_model_cfg, write_text      # noqa: E402
+from props import DATA, PREFIX, SIZE, Lod, Prop, block, outline, region, rvmat, to_paa, write_model_cfg, write_text      # noqa: E402
 
 SOURCE = "tools/models/recorder.py"
 # w, h, t, corner; door x0, x1, z0, z1; depth of the recess, thickness of the door; cassette w, h
@@ -122,7 +122,8 @@ def prop():
     a = DEVICE["a"]
     return Prop("recorder", visual, [((-a["w"] / 2, 0, -a["h"] / 2), (a["w"] / 2, a["t"], a["h"] / 2), None)],
                 {k + v: "" for k in ("body_", "door_", "eject_") for v in "ab"}, axes, moves,
-                {v: ["body_" + v, "door_" + v, "eject_" + v] for v in "ab"}, ("camo",), 0.6, (0, 0.03, 0))
+                {v: ["body_" + v, "door_" + v, "eject_" + v] for v in "ab"}, ("camo",), 0.6, (0, 0.03, 0),
+                shadow=[block(d["w"], d["h"], .0015, d["t"] - d["deep"] - .0015, "body_" + v) for v, d in DEVICE.items()])
 
 
 def tape_masks(atlas, names):

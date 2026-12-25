@@ -11,7 +11,7 @@ Regions of the atlases: cover front_a, spine_a, inside, back (and _b); pages lef
 
 import math
 
-from props import PREFIX, Prop, overlay, region, slab
+from props import PREFIX, Prop, block, overlay, region, slab
 
 HINGE, JOINT = 0.0015, 0.0045
 
@@ -86,9 +86,14 @@ def prop(name, books, visual, mass):
         moves["spine_" + v] = [(f"spine_{v}_axis", "rotation", 0, .85, math.pi / 2)]
         moves["leaf_" + v] = [(f"leaf_{v}_axis", "rotation", .20, 1, math.pi)]
     a = books["a"]
+    # both halves without the covers, clear of the pages that bend down into the gutter
+    shadow = []
+    for v, b in books.items():
+        w, h, t, dent = b["w"] - 2 * b["m"], b["h"] - 2 * b["m"], b["t"], b["t"] * .15 + .0005
+        shadow += [block(w, h, .0005, t / 2 - dent, "base_" + v), block(w, h, t / 2 + dent, t - b["c"], "leaf_" + v)]
     return Prop(name, visual, [((-a["w"] / 2, 0, -a["h"] / 2), (a["w"] / 2, a["t"], a["h"] / 2), None)],
-                {n + v: "" for n in ("base_", "cover_", "spine_", "leaf_") for v in "ab"}, axes, moves,
-                {v: [n + v for n in ("base_", "cover_", "spine_", "leaf_")] for v in "ab"}, ("camo", "pages", "text_1", "text_2"), mass, (0, a["t"], 0))
+                {n + v: "" for n in ("base_", "leaf_", "cover_", "spine_") for v in "ab"}, axes, moves,
+                {v: [n + v for n in ("base_", "cover_", "spine_", "leaf_")] for v in "ab"}, ("camo", "pages", "text_1", "text_2"), mass, (0, a["t"], 0), shadow=shadow)
 
 
 # ---------- textures ----------

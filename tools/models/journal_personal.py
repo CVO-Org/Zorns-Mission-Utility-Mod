@@ -227,7 +227,7 @@ def visual(detail):
 def solid(material="", component=True, shrink=0.0):
     """Two boxes: what stays, and what turns over."""
     lod = Lod()
-    boxes = [((L - HINGE, 0, -H / 2), (R, SPLIT, H / 2), None), ((L, SPLIT, -H / 2), (R, T, H / 2), "leaf")]
+    boxes = [((L - HINGE, 0, -H / 2), (R, SPLIT, H / 2), None), ((L, SPLIT, -H / 2), (R - (M if shrink else 0), T, H / 2), "leaf")]
     for k, (lo, hi, bone) in enumerate(boxes, 1):
         lod.box([c + shrink for c in lo], [c - shrink for c in hi], "", material,
                 ({f"Component{k:02d}"} if component else set()) | ({bone} if bone else set()))
