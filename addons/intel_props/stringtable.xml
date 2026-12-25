@@ -5,8 +5,8 @@
             <Key ID="STR_mum_intel_props_category">
                 <English>MUM - Intel Props</English>
             </Key>
-            <Key ID="STR_mum_intel_props_subcategory_audio">
-                <English>Recorders</English>
+            <Key ID="STR_mum_intel_props_subcategory_devices">
+                <English>Devices and Tapes</English>
             </Key>
             <Key ID="STR_mum_intel_props_subcategory_documents">
                 <English>Documents</English>
@@ -42,11 +42,23 @@
             <Key ID="STR_mum_intel_props_model_board">
                 <English>Thin board</English>
             </Key>
+            <Key ID="STR_mum_intel_props_model_booklet">
+                <English>Booklet</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_model_bound">
+                <English>Thick account book</English>
+            </Key>
             <Key ID="STR_mum_intel_props_model_box">
                 <English>Form box</English>
             </Key>
+            <Key ID="STR_mum_intel_props_model_card">
+                <English>Laminated card</English>
+            </Key>
             <Key ID="STR_mum_intel_props_model_cassette">
                 <English>Cassette recorder</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_model_compact">
+                <English>Compact cassette</English>
             </Key>
             <Key ID="STR_mum_intel_props_model_dictaphone">
                 <English>Dictaphone</English>
@@ -60,8 +72,29 @@
             <Key ID="STR_mum_intel_props_model_glued">
                 <English>Glued, cloth tape</English>
             </Key>
+            <Key ID="STR_mum_intel_props_model_heavy">
+                <English>Heavy phone</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_model_instant">
+                <English>Instant picture</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_model_micro">
+                <English>Micro cassette</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_model_numeric">
+                <English>Small pager</English>
+            </Key>
             <Key ID="STR_mum_intel_props_model_pointed">
                 <English>Pointed flap</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_model_print">
+                <English>Print with white border</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_model_radio">
+                <English>Radio log</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_model_slim">
+                <English>Small phone, telescopic antenna</English>
             </Key>
             <Key ID="STR_mum_intel_props_model_spiral">
                 <English>Wire spiral</English>
@@ -72,8 +105,17 @@
             <Key ID="STR_mum_intel_props_model_strap">
                 <English>Soft leather with strap</English>
             </Key>
+            <Key ID="STR_mum_intel_props_model_text">
+                <English>Text pager</English>
+            </Key>
             <Key ID="STR_mum_intel_props_model_torn">
                 <English>Torn page (always readable)</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_model_vehicle">
+                <English>Vehicle log</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_model_wide">
+                <English>Wide cash book</English>
             </Key>
             <Key ID="STR_mum_intel_props_random">
                 <English>Random</English>
@@ -96,14 +138,29 @@
             <Key ID="STR_mum_intel_props_texture_brown">
                 <English>Brown</English>
             </Key>
+            <Key ID="STR_mum_intel_props_texture_building">
+                <English>Guarded warehouse</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_texture_green">
+                <English>Green</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_texture_grey">
+                <English>Grey</English>
+            </Key>
             <Key ID="STR_mum_intel_props_texture_kraft">
                 <English>Brown paper</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_texture_meeting">
+                <English>Meeting at a car</English>
             </Key>
             <Key ID="STR_mum_intel_props_texture_olive">
                 <English>Olive</English>
             </Key>
             <Key ID="STR_mum_intel_props_texture_plain">
                 <English>Plain, yellowed</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_texture_red">
+                <English>Red</English>
             </Key>
             <Key ID="STR_mum_intel_props_texture_sand">
                 <English>Sand</English>
@@ -114,6 +171,9 @@
             <Key ID="STR_mum_intel_props_texture_squared">
                 <English>Squared</English>
             </Key>
+            <Key ID="STR_mum_intel_props_texture_vehicle">
+                <English>Trucks on a road</English>
+            </Key>
             <Key ID="STR_mum_intel_props_texture_white">
                 <English>White</English>
             </Key>
@@ -122,6 +182,12 @@
             </Key>
         </Container>
         <Container name="Pages">
+            <Key ID="STR_mum_intel_props_attribute_display">
+                <English>Display</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_attribute_display_tooltip">
+                <English>What the display shows once it is lit (State: Open).\nAutomatic: the text of the intel module the object is synced to, numbers without one. Only a short text fits, the rest is in the map entry.</English>
+            </Key>
             <Key ID="STR_mum_intel_props_attribute_drawing">
                 <English>Drawing</English>
             </Key>
@@ -134,11 +200,26 @@
             <Key ID="STR_mum_intel_props_attribute_drawing_tooltip">
                 <English>The drawing at the bottom of the page.\nAutomatic: the sketch belongs to the illegible handwriting, with the text of an intel item there is none and the text may use the whole page.</English>
             </Key>
+            <Key ID="STR_mum_intel_props_attribute_picture">
+                <English>Own Picture</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_attribute_picture_tooltip">
+                <English>Path of a square texture to show instead of the picture of the prop (e.g. 512 x 512). A print shows the middle 70 % of its height. Empty: the picture that belongs to Texture.\nA file of the mission: images\face_co.paa\nA file of a mod starts with a backslash: \z\mymod\addons\main\face_co.paa</English>
+            </Key>
             <Key ID="STR_mum_intel_props_attribute_writing">
                 <English>Writing</English>
             </Key>
             <Key ID="STR_mum_intel_props_attribute_writing_tooltip">
                 <English>What is written on the pages.\nAutomatic: the text of the intel module the object is synced to, illegible handwriting without one. The text can be read whenever the prop is open, the editor always shows the handwriting.</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_display_auto">
+                <English>Automatic (text of the intel)</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_display_none">
+                <English>Empty</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_display_numbers">
+                <English>Numbers</English>
             </Key>
             <Key ID="STR_mum_intel_props_drawing_auto">
                 <English>Automatic</English>
@@ -163,20 +244,41 @@
             </Key>
         </Container>
         <Container name="Props">
+            <Key ID="STR_mum_intel_props_cassette">
+                <English>Cassette</English>
+            </Key>
             <Key ID="STR_mum_intel_props_clipboard">
                 <English>Clipboard</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_idcard">
+                <English>Identity Papers</English>
             </Key>
             <Key ID="STR_mum_intel_props_journal_personal">
                 <English>Journal (Personal)</English>
             </Key>
+            <Key ID="STR_mum_intel_props_ledger">
+                <English>Ledger</English>
+            </Key>
             <Key ID="STR_mum_intel_props_letter">
                 <English>Letter</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_logbook">
+                <English>Duty Log</English>
             </Key>
             <Key ID="STR_mum_intel_props_note">
                 <English>Note</English>
             </Key>
             <Key ID="STR_mum_intel_props_notepad">
                 <English>Field Pad</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_pager">
+                <English>Pager</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_phone">
+                <English>Mobile Phone</English>
+            </Key>
+            <Key ID="STR_mum_intel_props_photo">
+                <English>Photo</English>
             </Key>
             <Key ID="STR_mum_intel_props_recorder">
                 <English>Tape Recorder</English>

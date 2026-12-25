@@ -203,7 +203,14 @@ propshots_fnc_aim = {
         ["letter",    ["pointed", "straight"],    ["white", "kraft", "airmail"], 0.50, true,  0.114],
         ["note",      ["folded", "torn"],         ["squared", "plain", "blood"], 0.45, true,  0.105],
         ["clipboard", ["board", "box"],           ["brown", "olive", "black"],   0.85, true,  0.322],
-        ["recorder",  ["dictaphone", "cassette"], ["black", "silver", "worn"],   0.45, false, 0.118]
+        ["recorder",  ["dictaphone", "cassette"], ["black", "silver", "worn"],   0.45, false, 0.118],
+        ["cassette",  ["compact", "micro"],       ["white", "red", "worn"],      0.28, false, 0.070],
+        ["ledger",    ["bound", "wide"],          ["green", "red", "worn"],      0.75, true,  0.290],
+        ["logbook",   ["radio", "vehicle"],       ["olive", "grey", "worn"],     0.55, true,  0.212],
+        ["photo",     ["print", "instant"],       ["vehicle", "building", "meeting"], 0.27, true, 0.089],
+        ["idcard",    ["booklet", "card"],        ["green", "red", "worn"],      0.28, true,  0.106],
+        ["pager",     ["text", "numeric"],        ["black", "grey", "worn"],     0.18, true,  0.050],
+        ["phone",     ["heavy", "slim"],          ["black", "grey", "worn"],     0.36, true,  0.168]
     ];
 
     // random looks: 24 new props must show every choice, and each a valid one
@@ -241,6 +248,31 @@ propshots_fnc_aim = {
     uiSleep 6;
     ["found intel", [player, _id] call mum_intel_fnc_hasBeenFoundByUnit] call propshots_fnc_check;
     ["stays open once found", _prop animationSourcePhase "open" > 0.9, _prop animationSourcePhase "open"] call propshots_fnc_check;
+
+    // the photo module: a custom image comes onto the prop and survives a new look, the note goes on its back
+    private _photo = createVehicle ["mum_intel_props_photo", [0, 0, 0], [], 0, "CAN_COLLIDE"];
+    _photo setPosATL (_origin vectorAdd [-3, 2, 0]);
+    _spawned pushBack _photo;
+    uiSleep 0.5;
+    [_photo, "print", "vehicle", "closed"] call mum_intel_props_fnc_setLook;
+    private _logic = (createGroup sideLogic) createUnit ["Logic", [0, 0, 0], [], 0, "NONE"];
+    {
+        _logic setVariable ["mum_intel_" + (_x select 0), _x select 1];
+    } forEach [
+        ["intel_desc", "Desc"], ["intel_photoSelector", "CUSTOM"], ["intel_photoCustom", "zrn\mum\addons\intel_props\data\photo_meeting_co.paa"],
+        ["intel_backside", "At the Old Mill"], ["intelTitle", "Photo"], ["intelGroup", "Test"], ["removeObject", false], ["actionTitle", "Look"],
+        ["actionDuration", 5], ["actionSound", "BODY"], ["shareWith", "DEFAULT"]
+    ];
+    [_logic, [_photo], true] call mum_intel_fnc_module_intelItem_photo;
+    [_photo, "", "building"] call mum_intel_props_fnc_setLook;
+    uiSleep 1;
+    (getObjectTextures _photo) params ["_picture", "", "_back"];
+    ["the module's image is on the photo", "photo_meeting_co" in toLower _picture, _picture] call propshots_fnc_check;
+    ["the module's note is on its back", "At the Old Mill" in _back, _back] call propshots_fnc_check;
+    [_photo, ""] call mum_intel_props_fnc_setPicture;
+    uiSleep 0.5;
+    ["without it, the picture of the look is back", "photo_building_co" in toLower (getObjectTextures _photo select 0), getObjectTextures _photo select 0] call propshots_fnc_check;
+    deleteVehicle _logic;
 
     _cam cameraEffect ["terminate", "back"];
     camDestroy _cam;

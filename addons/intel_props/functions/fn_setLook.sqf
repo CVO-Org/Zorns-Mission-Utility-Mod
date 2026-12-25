@@ -66,8 +66,13 @@ if (_texture isNotEqualTo "") then {
         WARNING_2("Unknown texture %1 for %2",_texture,typeOf _prop);
         _success = false;
     };
+    // an own picture replaces the one of the texture
+    private _picture = _prop getVariable [QGVAR(picture), ""];
+    private _pictureIndex = if (_picture isEqualTo "") then { -1 } else { getArray (_config >> "hiddenSelections") find "picture" };
+    // the game finds files of the mission by their relative path, on every machine in its own mission folder. The editor needs the whole path
+    if (is3DEN && { !((_picture select [0, 1]) in ["", "\", "#"]) }) then { _picture = getMissionPath _picture; };
     {
-        _prop setObjectTextureGlobal [_forEachIndex, _x];
+        _prop setObjectTextureGlobal [_forEachIndex, [_x, _picture] select (_forEachIndex isEqualTo _pictureIndex)];
     } forEach getArray (_config >> QGVAR(textures) >> _texture >> "textures");
 
     if (!is3DEN) then { _prop setVariable [QGVAR(texture), _texture, true]; };

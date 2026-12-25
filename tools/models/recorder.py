@@ -31,9 +31,9 @@ KEYS = ("rewind", "play", "forward", "stop", "eject")
 ATLAS.update({"key_" + k: (8 + i * 42, 902, 46 + i * 42, 965) for i, k in enumerate(KEYS)})
 
 
-def shell(lod, d, face, detail, look, sels):
+def shell(lod, d, face, detail, look, sels, atlas=ATLAS):
     """The housing: a rounded box with a rectangular recess in its upper side."""
-    f = lambda n: region(ATLAS, n)
+    f = lambda n: region(atlas, n)
     w, h, t, c = d["w"] / 2, d["h"] / 2, d["t"], 0.0014 if detail == 1 else 0.0007
     steps = {1: 4, 2: 2, 3: 1}[detail]
     ring = outline(-w, w, -h, h, d["r"], steps)
@@ -68,9 +68,9 @@ def shell(lod, d, face, detail, look, sels):
     lod.face([(x0, floor, z0), (x1, floor, z0), (x1, floor, z1), (x0, floor, z1)], (0, 1, 0), [f("recess")(s, v) for s, v in ((0, 1), (1, 1), (1, .15), (0, .15))], *look, sels)
 
 
-def flat(lod, name, lo, hi, look, sels, side="side", under="inside"):
+def flat(lod, name, lo, hi, look, sels, side="side", under="inside", atlas=ATLAS):
     """A box with the region on top, stretched over its whole upper side."""
-    f, g, u = region(ATLAS, name), region(ATLAS, side), region(ATLAS, under)
+    f, g, u = region(atlas, name), region(atlas, side), region(atlas, under)
 
     def uv(ax, x, y, z):
         s, t = (x - lo[0]) / (hi[0] - lo[0]), 1 - (z - lo[2]) / (hi[2] - lo[2])
@@ -125,9 +125,62 @@ def prop():
                 {v: ["body_" + v, "door_" + v, "eject_" + v] for v in "ab"}, ("camo",), 0.6, (0, 0.03, 0))
 
 
-def paint(work):
+def tape_masks(atlas, names):
+    """What is printed on cassettes and what one sees through them, as masks."""
     import random
-    from paint import drawing, fractal, mix, scribble, smooth, srgb
+    from paint import drawing, place, scribble
+    on = lambda name, *parts: [place(atlas, name, s, t) for s, t in parts]
+
+    def rect(d, name, s0, t0, s1, t1):
+        (a, b), (c, e) = on(name, (s0, t0), (s1, t1))
+        d.rectangle((a, b, c, e), fill=255)
+
+    def cassette(d, what):
+        for name in names:
+            if what == "label":
+                rect(d, name, .05, .07, .95, .70)
+            elif what == "window":
+                rect(d, name, .30, .34, .70, .56)
+            elif what == "hubs":
+                for s in (.29, .71):
+                    (a, b), = on(name, (s, .45))
+                    r = (atlas[name][3] - atlas[name][1]) * 4 * .095
+                    d.ellipse((a - r, b - r, a + r, b + r), fill=255)
+            elif what == "teeth":
+                for s in (.29, .71):
+                    (a, b), = on(name, (s, .45))
+                    r = (atlas[name][3] - atlas[name][1]) * 4 * .095
+                    d.ellipse((a - r * .72, b - r * .72, a + r * .72, b + r * .72), outline=255, width=7)
+                    for k in range(6):
+                        c, e = math.cos(k * math.pi / 3), math.sin(k * math.pi / 3)
+                        d.line([(a + c * r * .35, b + e * r * .35), (a + c * r * .72, b + e * r * .72)], fill=255, width=10)
+            elif what == "lines":
+                for t in (.16, .27):
+                    d.line(on(name, (.10, t), (.90, t)), fill=255, width=5)
+                d.line(on(name, (.20, .78), (.80, .78)), fill=255, width=9)
+                for s in (.27, .40, .60, .73):
+                    (a, b), = on(name, (s, .88))
+                    d.ellipse((a - 14, b - 14, a + 14, b + 14), fill=255)
+            else:
+                (a, b), (c, _) = on(name, (.12, .255), (.80, .255))
+                scribble(d, random.Random(3), a, b - 4, c, 22 if atlas[name][3] - atlas[name][1] < 150 else 34)
+    return {k: drawing(lambda d, k=k: cassette(d, k)) for k in ("label", "window", "hubs", "teeth", "lines", "hand")}
+
+
+def paint_tapes(a, atlas, names, part, fibre, label=(0.36, 0.33, 0.25)):
+    from paint import area, mix
+    for name in names:
+        a = np.where(area(atlas, name)[0][..., None], np.asarray((0.030, 0.029, 0.028)) * (0.9 + 0.2 * fibre)[..., None], a)
+    a = mix(a, label, part["label"] * 0.95)
+    a = mix(a, (0.012, 0.010, 0.010), part["window"])
+    a = mix(a, (0.30, 0.30, 0.29), part["hubs"])
+    a = mix(a, (0.02, 0.02, 0.02), part["teeth"])
+    a = mix(a, (0.09, 0.05, 0.045), part["lines"] * .8)
+    return mix(a, (0.012, 0.016, 0.045), part["hand"] * .9)
+
+
+def paint(work):
+    from paint import drawing, fractal, mix, smooth, srgb
     rng = np.random.default_rng(710)
     patches, fibre, dirt = fractal(rng, 6, 5), fractal(rng, 320, 2), fractal(rng, 10, 5)
     y, x = np.mgrid[0:SIZE, 0:SIZE]
@@ -190,37 +243,8 @@ def paint(work):
         rect(d, "door_b", .14, .22, .86, .70)
         rect(d, "face_b", .60, .735, .80, .772)                         # counter
 
-    def cassette(d, what):
-        for name in ("tape_a", "tape_b"):
-            if what == "label":
-                rect(d, name, .05, .07, .95, .70)
-            elif what == "window":
-                rect(d, name, .30, .34, .70, .56)
-            elif what == "hubs":
-                for s in (.29, .71):
-                    (a, b), = on(name, (s, .45))
-                    r = (ATLAS[name][3] - ATLAS[name][1]) * 4 * .095
-                    d.ellipse((a - r, b - r, a + r, b + r), fill=255)
-            elif what == "teeth":
-                for s in (.29, .71):
-                    (a, b), = on(name, (s, .45))
-                    r = (ATLAS[name][3] - ATLAS[name][1]) * 4 * .095
-                    d.ellipse((a - r * .72, b - r * .72, a + r * .72, b + r * .72), outline=255, width=7)
-                    for k in range(6):
-                        c, e = math.cos(k * math.pi / 3), math.sin(k * math.pi / 3)
-                        d.line([(a + c * r * .35, b + e * r * .35), (a + c * r * .72, b + e * r * .72)], fill=255, width=10)
-            elif what == "lines":
-                for t in (.16, .27):
-                    d.line(on(name, (.10, t), (.90, t)), fill=255, width=5)
-                d.line(on(name, (.20, .78), (.80, .78)), fill=255, width=9)
-                for s in (.27, .40, .60, .73):
-                    (a, b), = on(name, (s, .88))
-                    d.ellipse((a - 14, b - 14, a + 14, b + 14), fill=255)
-            else:
-                (a, b), (c, _) = on(name, (.12, .255), (.80, .255))
-                scribble(d, random.Random(3), a, b - 4, c, 22 if name == "tape_a" else 34)
     hole, mark, window = drawing(holes), drawing(marks), drawing(windows)
-    part = {k: drawing(lambda d, k=k: cassette(d, k)) for k in ("label", "window", "hubs", "teeth", "lines", "hand")}
+    part = tape_masks(ATLAS, ("tape_a", "tape_b"))
     looks = {"black": ((0.012, 0.012, 0.013), (0.055, 0.055, 0.057), (0.25, 0.25, 0.25), .45, 0),
              "silver": ((0.150, 0.152, 0.155), (0.060, 0.058, 0.052), (0.012, 0.012, 0.012), .5, 0),
              "worn": ((0.052, 0.050, 0.038), (0.165, 0.150, 0.115), (0.20, 0.19, 0.16), 1.3, 1)}
@@ -238,15 +262,7 @@ def paint(work):
         a = mix(a, dark * .4, hole * 0.95)
         glass = dark * 1.2 + 0.035 * smooth(np.sin((x + y) * .018), .55, 1.0)[..., None]
         a = a * (1 - window[..., None]) + glass * window[..., None]
-        for name in ("tape_a", "tape_b"):
-            b, _ = box(name)
-            a = np.where(b[..., None], np.asarray((0.030, 0.029, 0.028)) * (0.9 + 0.2 * fibre)[..., None], a)
-        a = mix(a, np.asarray((0.36, 0.33, 0.25)) * 1.0, part["label"] * 0.95)
-        a = mix(a, (0.012, 0.010, 0.010), part["window"])
-        a = mix(a, (0.30, 0.30, 0.29), part["hubs"])
-        a = mix(a, (0.02, 0.02, 0.02), part["teeth"])
-        a = mix(a, (0.09, 0.05, 0.045), part["lines"] * .8)
-        a = mix(a, (0.012, 0.016, 0.045), part["hand"] * .9)
+        a = paint_tapes(a, ATLAS, ("tape_a", "tape_b"), part, fibre)
         if dirty:
             a = mix(a, (0.10, 0.072, 0.042), smooth(dirt, .48, .85) * 0.55)
         to_paa(srgb(a), f"{work}/recorder_{look}_co.png", f"{DATA}/recorder_{look}_co.paa")

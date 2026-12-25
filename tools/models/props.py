@@ -121,8 +121,9 @@ def outline(x0, x1, z0, z1, r, steps):
     return pts
 
 
-def slab(lod, x0, x1, z0, z1, y0, y1, r, steps, chamfer, top, bottom, side, look, sels):
-    """A flat plate with round corners. top, bottom, side: texture regions; the bottom is mirrored, so it reads right when turned over."""
+def slab(lod, x0, x1, z0, z1, y0, y1, r, steps, chamfer, top, bottom, side, look, sels, around=False):
+    """A flat plate with round corners. top, bottom, side: texture regions; the bottom is mirrored, so it reads right when turned over.
+    around: the side region runs once around the edge, else the edge shows the region as seen from above."""
     ring = outline(x0, x1, z0, z1, r, steps)
     uv = lambda f, x, z, mirror: f(*((1 - (x - x0) / (x1 - x0)) if mirror else (x - x0) / (x1 - x0), 1 - (z - z0) / (z1 - z0)))
     c = chamfer
@@ -130,14 +131,17 @@ def slab(lod, x0, x1, z0, z1, y0, y1, r, steps, chamfer, top, bottom, side, look
     levels = [(pts(c, y0), -1), (pts(0, y0 + c), 0), (pts(0, y1 - c), 0), (pts(c, y1), 1)] if c else [(pts(0, y0), 0), (pts(0, y1), 0)]
     lod.fan(levels[-1][0], (0, 1, 0), [uv(top, p[0], p[2], False) for p in levels[-1][0]], *look, sels)
     lod.fan(levels[0][0], (0, -1, 0), [uv(bottom, p[0], p[2], True) for p in levels[0][0]], *look, sels)
-    n = len(ring)
+    n, way = len(ring), [0.0]
+    for i in range(n):
+        way.append(way[-1] + math.dist(ring[i][:2], ring[(i + 1) % n][:2]))
     for (low, ylow), (high, yhigh) in zip(levels, levels[1:]):
         up = ylow + yhigh                                           # -1, 0, 1: chamfer below, side, chamfer above
         for i in range(n):
             j = (i + 1) % n
             corner = [low[i], low[j], high[j], high[i]]
             nrm = [(ring[k][2], up, ring[k][3]) for k in (i, j, j, i)]
-            lod.face(corner, nrm, [uv(side, p[0], p[2], False) for p in corner], *look, sels)
+            uvs = [side(way[k] / way[-1], 1 - (p[1] - y0) / (y1 - y0)) if around else uv(side, p[0], p[2], False) for k, p in zip((i, i + 1, i + 1, i), corner)]
+            lod.face(corner, nrm, uvs, *look, sels)
 
 
 def sheet(lod, xs, zs, height, thick, top, bottom, look, sels, mirror="z"):
@@ -165,13 +169,51 @@ def sheet(lod, xs, zs, height, thick, top, bottom, look, sels, mirror="z"):
 
 
 def overlay(lod, xs, zs, height, u, v, look, sels, down=False):
-    """A transparent face for writing. It shows the left u and the upper v of its texture. down: on the lower side of a part that turns over to the top."""
-    s = lambda x: u * (x - xs[0]) / (xs[-1] - xs[0])
-    t = lambda z: v * ((z - zs[0]) if down else (zs[-1] - z)) / (zs[-1] - zs[0])
+    """A transparent face for writing. It shows the left u and the upper v of its texture. down: on the lower side of a part that turns over to the top, "x": to the left."""
+    s = lambda x: u * ((xs[-1] - x) if down == "x" else (x - xs[0])) / (xs[-1] - xs[0])
+    t = lambda z: v * ((z - zs[0]) if down is True else (zs[-1] - z)) / (zs[-1] - zs[0])
     for a, b in zip(xs, xs[1:]):
         for c, e in zip(zs, zs[1:]):
             for q in ([(a, c), (b, c), (b, e)], [(a, c), (b, e), (a, e)]):
                 lod.face([(x, height(x, z), z) for x, z in q], (0, -1 if down else 1, 0), [(s(x), t(z)) for x, z in q], *look, sels)
+
+
+def picture(lod, x0, x1, z0, z1, y, crop, look, sels, down=False):
+    """A flat face that shows a part of its texture (left, upper, right, lower). down: see overlay()."""
+    a, b, c, e = crop
+    s = lambda x: a + (c - a) * ((x1 - x) if down == "x" else (x - x0)) / (x1 - x0)
+    t = lambda z: b + (e - b) * ((z - z0) if down is True else (z1 - z)) / (z1 - z0)
+    q = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+    lod.face([(x, y, z) for x, z in q], (0, -1 if down else 1, 0), [(s(x), t(z)) for x, z in q], *look, sels)
+
+
+def card(lod, x0, x1, z0, z1, y0, y1, top, bottom, look, sels, hole=None):
+    """A stiff card that turns over to the top. hole: (x0, x1, z0, z1) of the upper side that is left out, for a picture()."""
+    s, t = lambda x: (x - x0) / (x1 - x0), lambda z: (z1 - z) / (z1 - z0)
+    a, b, c, e = hole or (x0, x0, z0, z1)
+    for xa, xb, za, zb in ((x0, a, z0, z1), (b, x1, z0, z1), (a, b, z0, c), (a, b, e, z1)):
+        if xb - xa > 1e-6 and zb - za > 1e-6:
+            q = [(xa, za), (xb, za), (xb, zb), (xa, zb)]
+            lod.face([(x, y1, z) for x, z in q], (0, 1, 0), [top(s(x), t(z)) for x, z in q], *look, sels)
+    q = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+    lod.face([(x, y0, z) for x, z in q], (0, -1, 0), [bottom(s(x), 1 - t(z)) for x, z in q], *look, sels)
+    for (xa, za), (xb, zb), n in zip(q, q[1:] + q[:1], ((0, 0, -1), (1, 0, 0), (0, 0, 1), (-1, 0, 0))):
+        uv = [top(s(xa), t(za)), top(s(xb), t(zb))]
+        lod.face([(xa, y0, za), (xb, y0, zb), (xb, y1, zb), (xa, y1, za)], n, uv + uv[::-1], *look, sels)
+
+
+def pivot(lod, v, y, look):
+    """A speck inside the card for the bone lift_<v>: every LOD has to hold all bones up to the last one it uses."""
+    d = 0.0001
+    lod.face([(-d, y, -d), (d, y, -d), (0, y, d)], (0, 1, 0), [(0, 0)] * 3, *look, {"camo", "lift_" + v})
+
+
+def turn_over(axes, moves, v, thick, lift):
+    """Bones lift_<v> (parent) and card_<v>: the card goes up, turns over its upper edge and comes down again."""
+    axes["lift_axis"] = ((0, 0, 0), (0, 0.01, 0))
+    axes[f"card_{v}_axis"] = ((-0.05, thick / 2, 0), (0.05, thick / 2, 0))
+    moves["lift_" + v] = [("lift_axis", "translation", 0, .35, lift / 0.01), ("lift_axis", "translation", .65, 1, -lift / 0.01)]
+    moves["card_" + v] = [(f"card_{v}_axis", "rotation", .15, .85, math.pi)]
 
 
 # ---------- a whole prop ----------

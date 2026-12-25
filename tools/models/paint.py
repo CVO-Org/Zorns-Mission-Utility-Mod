@@ -123,3 +123,43 @@ def handwriting(work, name, u=1.0, v=1.0, rows=16, seed=1, last=1.0, size=512, c
     out = srgb(np.ones((size, size, 3)) * np.asarray(colour))
     out.putalpha(alpha.point(lambda a: int(a * 0.88)))
     to_paa(out, f"{work}/{name}_ca.png", f"{DATA}/{name}_ca.paa")
+
+
+def area(atlas, name, grow=4):
+    """(mask of a region with its bleed, distance to its edge in pixels)"""
+    x0, y0, x1, y1 = atlas[name]
+    y, x = np.mgrid[0:SIZE, 0:SIZE]
+    mask = (x >= x0 - grow) & (x < x1 + grow) & (y >= y0 - grow) & (y < y1 + grow)
+    return mask, np.minimum(np.minimum(x - x0, x1 - x), np.minimum(y - y0, y1 - y)).astype(float)
+
+
+def place(atlas, name, s, t):
+    """A point of a region (0..1) in the measures of drawing()."""
+    x0, y0, x1, y1 = [c * 4 for c in atlas[name]]
+    return x0 + s * (x1 - x0), y0 + t * (y1 - y0)
+
+
+def words(d, rnd, a, b, y, h, fill=200):
+    """Short bars instead of printed words."""
+    while a < b - h:
+        n = rnd.randint(int(h * 1.5), int(h * 6))
+        d.rectangle((a, y, min(a + n, b), y + h), fill=fill)
+        a += n + h
+
+
+def surface(rng, colour, patches, fibre, contrast=0.3):
+    return np.ones((SIZE, SIZE, 3)) * np.asarray(colour) * (0.82 + 0.24 * patches + contrast * (fibre - 0.5))[..., None]
+
+
+DOTS = {"0": "7555557", "1": "2622227", "2": "7117447", "3": "7117117", "4": "5557111", "5": "7447117", "6": "7447557", "7": "7112222", "8": "7557557",
+        "9": "7557117", "*": "0052500", "#": "0575750", ":": "0020200", "-": "0007000", " ": "0000000"}
+
+
+def digits(d, text, x, y, px, fill=255, gap=0):
+    """Dot matrix digits, 3 x 7 dots of px pixels each. No letters, so it belongs to no language."""
+    for c in text:
+        for row, bits in enumerate(DOTS[c]):
+            for k in range(3):
+                if int(bits) >> (2 - k) & 1:
+                    d.rectangle((x + k * px, y + row * px, x + (k + 1) * px - 1 - gap, y + (row + 1) * px - 1 - gap), fill=fill)
+        x += 4 * px

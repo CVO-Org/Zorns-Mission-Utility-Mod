@@ -5,6 +5,7 @@ class CfgFunctions {
 
             class initProp {};
             class setLook {};
+            class setPicture {};
             class setText {};
             class updatePages {};
             class wrapText {};

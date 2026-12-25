@@ -5,17 +5,20 @@
 //   mum_intel_props_textures >> <texture>: textures[] = one per hiddenSelection
 //   mum_intel_props_pages:   selections and font for the text of the intel and a drawing, see mum_intel_props_fnc_writePages
 //   mum_intel_textFunction:  gets [prop, text] when the prop becomes intel
+//   mum_intel_pictureFunction: gets [prop, path] from the photo module. The picture is hidden selection 0, where that module looks for it
 //   mum_intel_animation:     the animation source that opens the prop, also used by the intel action (0 = closed, 1 = open)
 
 // 3DEN doesn't run the expressions of default values: mum_intel_props_fnc_initProp takes care of every value that is not set.
-#define PROP_ATTRIBUTE(NAME,CONTROL,DEFAULT) \
-    displayName = CSTRING(DOUBLES(attribute,NAME)); \
-    tooltip = CSTRING(TRIPLES(attribute,NAME,tooltip)); \
+#define PROP_ATTRIBUTE_NAMED(LABEL,NAME,CONTROL,DEFAULT) \
+    displayName = CSTRING(DOUBLES(attribute,LABEL)); \
+    tooltip = CSTRING(TRIPLES(attribute,LABEL,tooltip)); \
     property = QGVAR(NAME); \
     control = CONTROL; \
     typeName = "STRING"; \
     defaultValue = DEFAULT; \
     expression = QUOTE(_this setVariable [ARR_3('%s',_value,true)]; if (is3DEN) then { _this call FUNC(initProp) })
+
+#define PROP_ATTRIBUTE(NAME,CONTROL,DEFAULT) PROP_ATTRIBUTE_NAMED(NAME,NAME,CONTROL,DEFAULT)
 
 // model, texture or state
 #define LOOK_ATTRIBUTE(NAME) PROP_ATTRIBUTE(NAME,"Combo","'RANDOM'")
@@ -94,6 +97,31 @@
     }; \
     class GVAR(drawingTexture) { \
         PROP_ATTRIBUTE(drawingTexture,"Edit","''"); \
+    }
+
+#define ATTRIBUTE_DISPLAY \
+    class GVAR(writing) { \
+        PROP_ATTRIBUTE_NAMED(display,writing,"Combo","'AUTO'"); \
+        class Values { \
+            class auto { \
+                name = CSTRING(display_auto); \
+                value = "AUTO"; \
+                default = 1; \
+            }; \
+            class handwriting { \
+                name = CSTRING(display_numbers); \
+                value = "handwriting"; \
+            }; \
+            class none { \
+                name = CSTRING(display_none); \
+                value = "none"; \
+            }; \
+        }; \
+    }
+
+#define ATTRIBUTE_PICTURE \
+    class GVAR(picture) { \
+        PROP_ATTRIBUTE(picture,"Edit","''"); \
     }
 
 // every model holds two versions of the prop, the sources hide_a and hide_b hide one of them
@@ -425,7 +453,7 @@ class CfgVehicles {
         scope = 2;
         scopeCurator = 2;
         displayName = CSTRING(recorder);
-        editorSubcategory = QGVAR(subcategory_audio);
+        editorSubcategory = QGVAR(subcategory_devices);
         editorPreview = QPATHTOF(data\preview_recorder.jpg);
         model = QPATHTOF(data\recorder.p3d);
 
@@ -451,6 +479,344 @@ class CfgVehicles {
         class Attributes {
             ATTRIBUTE_MODEL(dictaphone,cassette);
             ATTRIBUTE_TEXTURE(black,silver,worn);
+            ATTRIBUTE_STATE;
+        };
+    };
+
+    class GVAR(ledger): GVAR(base) {
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(ledger);
+        editorSubcategory = QGVAR(subcategory_journals);
+        editorPreview = QPATHTOF(data\preview_ledger.jpg);
+        model = QPATHTOF(data\ledger.p3d);
+
+        hiddenSelections[] = {"camo", "pages", "text_1", "text_2"};
+        hiddenSelectionsTextures[] = {
+            QPATHTOF(data\ledger_green_co.paa),
+            QPATHTOF(data\ledger_pages_co.paa),
+            QPATHTOF(data\ledger_text_1_ca.paa),
+            QPATHTOF(data\ledger_text_2_ca.paa)
+        };
+
+        PROP_ANIMATIONS(2);
+        PROP_MODELS(bound,wide);
+        class GVAR(textures) {
+            class green {
+                textures[] = {QPATHTOF(data\ledger_green_co.paa), QPATHTOF(data\ledger_pages_co.paa)};
+            };
+            class red {
+                textures[] = {QPATHTOF(data\ledger_red_co.paa), QPATHTOF(data\ledger_pages_co.paa)};
+            };
+            class worn {
+                textures[] = {QPATHTOF(data\ledger_worn_co.paa), QPATHTOF(data\ledger_pages_worn_co.paa)};
+            };
+        };
+
+        EGVAR(intel,textFunction) = QFUNC(setText);
+        // sizes are parts of the texture's height
+        class GVAR(pages) {
+            text[] = {"text_1", "text_2"};
+            drawing = "";
+            font = "Caveat";
+            color = "#1C2140";
+            sizes[] = {0.06, 0.05, 0.043, 0.036};
+            lineHeight = 1;
+            width = 0.96;
+            heights[] = {1, 1};
+        };
+
+        class Attributes {
+            ATTRIBUTE_MODEL(bound,wide);
+            ATTRIBUTE_TEXTURE(green,red,worn);
+            ATTRIBUTE_STATE;
+            ATTRIBUTE_WRITING;
+        };
+    };
+
+    class GVAR(logbook): GVAR(base) {
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(logbook);
+        editorSubcategory = QGVAR(subcategory_journals);
+        editorPreview = QPATHTOF(data\preview_logbook.jpg);
+        model = QPATHTOF(data\logbook.p3d);
+
+        hiddenSelections[] = {"camo", "pages", "text_1", "text_2"};
+        hiddenSelectionsTextures[] = {
+            QPATHTOF(data\logbook_olive_co.paa),
+            QPATHTOF(data\logbook_pages_co.paa),
+            QPATHTOF(data\logbook_text_1_ca.paa),
+            QPATHTOF(data\logbook_text_2_ca.paa)
+        };
+
+        PROP_ANIMATIONS(1.8);
+        PROP_MODELS(radio,vehicle);
+        class GVAR(textures) {
+            class olive {
+                textures[] = {QPATHTOF(data\logbook_olive_co.paa), QPATHTOF(data\logbook_pages_co.paa)};
+            };
+            class grey {
+                textures[] = {QPATHTOF(data\logbook_grey_co.paa), QPATHTOF(data\logbook_pages_co.paa)};
+            };
+            class worn {
+                textures[] = {QPATHTOF(data\logbook_worn_co.paa), QPATHTOF(data\logbook_pages_worn_co.paa)};
+            };
+        };
+
+        EGVAR(intel,textFunction) = QFUNC(setText);
+        // sizes are parts of the texture's height
+        class GVAR(pages) {
+            text[] = {"text_1", "text_2"};
+            drawing = "";
+            font = "Caveat";
+            color = "#1C2140";
+            sizes[] = {0.075, 0.064, 0.054, 0.045};
+            lineHeight = 1;
+            width = 0.98;
+            heights[] = {1, 1};
+        };
+
+        class Attributes {
+            ATTRIBUTE_MODEL(radio,vehicle);
+            ATTRIBUTE_TEXTURE(olive,grey,worn);
+            ATTRIBUTE_STATE;
+            ATTRIBUTE_WRITING;
+        };
+    };
+
+    class GVAR(photo): GVAR(base) {
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(photo);
+        editorSubcategory = QGVAR(subcategory_documents);
+        editorPreview = QPATHTOF(data\preview_photo.jpg);
+        model = QPATHTOF(data\photo.p3d);
+
+        hiddenSelections[] = {"picture", "camo", "text_1"};
+        hiddenSelectionsTextures[] = {
+            QPATHTOF(data\photo_vehicle_co.paa),
+            QPATHTOF(data\photo_paper_co.paa),
+            QPATHTOF(data\photo_text_1_ca.paa)
+        };
+
+        PROP_ANIMATIONS(1.2);
+        PROP_MODELS(print,instant);
+        class GVAR(textures) {
+            class vehicle {
+                textures[] = {QPATHTOF(data\photo_vehicle_co.paa), QPATHTOF(data\photo_paper_co.paa)};
+            };
+            class building {
+                textures[] = {QPATHTOF(data\photo_building_co.paa), QPATHTOF(data\photo_paper_co.paa)};
+            };
+            class meeting {
+                textures[] = {QPATHTOF(data\photo_meeting_co.paa), QPATHTOF(data\photo_paper_co.paa)};
+            };
+        };
+
+        EGVAR(intel,pictureFunction) = QFUNC(setPicture);
+        EGVAR(intel,textFunction) = QFUNC(setText);
+        // sizes are parts of the texture's height
+        class GVAR(pages) {
+            text[] = {"text_1"};
+            drawing = "";
+            font = "Caveat";
+            color = "#1C2140";
+            sizes[] = {0.13, 0.11, 0.09, 0.075};
+            lineHeight = 1;
+            width = 0.98;
+            heights[] = {0.70};
+        };
+
+        class Attributes {
+            ATTRIBUTE_MODEL(print,instant);
+            ATTRIBUTE_TEXTURE(vehicle,building,meeting);
+            ATTRIBUTE_STATE;
+            ATTRIBUTE_WRITING;
+            ATTRIBUTE_PICTURE;
+        };
+    };
+
+    class GVAR(idcard): GVAR(base) {
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(idcard);
+        editorSubcategory = QGVAR(subcategory_documents);
+        editorPreview = QPATHTOF(data\preview_idcard.jpg);
+        model = QPATHTOF(data\idcard.p3d);
+
+        hiddenSelections[] = {"picture", "camo", "text_1"};
+        hiddenSelectionsTextures[] = {
+            QPATHTOF(data\idcard_portrait_a_co.paa),
+            QPATHTOF(data\idcard_green_co.paa),
+            QPATHTOF(data\idcard_text_1_ca.paa)
+        };
+
+        PROP_ANIMATIONS(1.2);
+        PROP_MODELS(booklet,card);
+        class GVAR(textures) {
+            class green {
+                textures[] = {QPATHTOF(data\idcard_portrait_a_co.paa), QPATHTOF(data\idcard_green_co.paa)};
+            };
+            class red {
+                textures[] = {QPATHTOF(data\idcard_portrait_b_co.paa), QPATHTOF(data\idcard_red_co.paa)};
+            };
+            class worn {
+                textures[] = {QPATHTOF(data\idcard_portrait_c_co.paa), QPATHTOF(data\idcard_worn_co.paa)};
+            };
+        };
+
+        EGVAR(intel,pictureFunction) = QFUNC(setPicture);
+        EGVAR(intel,textFunction) = QFUNC(setText);
+        // sizes are parts of the texture's height
+        class GVAR(pages) {
+            text[] = {"text_1"};
+            drawing = "";
+            font = "Caveat";
+            color = "#1C2140";
+            sizes[] = {0.13, 0.11, 0.09, 0.075};
+            lineHeight = 1;
+            width = 0.98;
+            heights[] = {0.60};
+        };
+
+        class Attributes {
+            ATTRIBUTE_MODEL(booklet,card);
+            ATTRIBUTE_TEXTURE(green,red,worn);
+            ATTRIBUTE_STATE;
+            ATTRIBUTE_WRITING;
+            ATTRIBUTE_PICTURE;
+        };
+    };
+
+    class GVAR(pager): GVAR(base) {
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(pager);
+        editorSubcategory = QGVAR(subcategory_devices);
+        editorPreview = QPATHTOF(data\preview_pager.jpg);
+        model = QPATHTOF(data\pager.p3d);
+
+        hiddenSelections[] = {"camo", "text_1"};
+        hiddenSelectionsTextures[] = {
+            QPATHTOF(data\pager_black_co.paa),
+            QPATHTOF(data\pager_text_1_ca.paa)
+        };
+
+        PROP_ANIMATIONS(1);
+        PROP_MODELS(text,numeric);
+        class GVAR(textures) {
+            class black {
+                textures[] = {QPATHTOF(data\pager_black_co.paa)};
+            };
+            class grey {
+                textures[] = {QPATHTOF(data\pager_grey_co.paa)};
+            };
+            class worn {
+                textures[] = {QPATHTOF(data\pager_worn_co.paa)};
+            };
+        };
+
+        EGVAR(intel,textFunction) = QFUNC(setText);
+        // sizes are parts of the texture's height
+        class GVAR(pages) {
+            text[] = {"text_1"};
+            drawing = "";
+            font = "EtelkaMonospacePro";
+            color = "#141A0A";
+            sizes[] = {0.115, 0.088};
+            lineHeight = 1;
+            width = 0.98;
+            heights[] = {0.36};
+        };
+
+        class Attributes {
+            ATTRIBUTE_MODEL(text,numeric);
+            ATTRIBUTE_TEXTURE(black,grey,worn);
+            ATTRIBUTE_STATE;
+            ATTRIBUTE_DISPLAY;
+        };
+    };
+
+    class GVAR(phone): GVAR(base) {
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(phone);
+        editorSubcategory = QGVAR(subcategory_devices);
+        editorPreview = QPATHTOF(data\preview_phone.jpg);
+        model = QPATHTOF(data\phone.p3d);
+
+        hiddenSelections[] = {"camo", "text_1"};
+        hiddenSelectionsTextures[] = {
+            QPATHTOF(data\phone_black_co.paa),
+            QPATHTOF(data\phone_text_1_ca.paa)
+        };
+
+        PROP_ANIMATIONS(1.2);
+        PROP_MODELS(heavy,slim);
+        class GVAR(textures) {
+            class black {
+                textures[] = {QPATHTOF(data\phone_black_co.paa)};
+            };
+            class grey {
+                textures[] = {QPATHTOF(data\phone_grey_co.paa)};
+            };
+            class worn {
+                textures[] = {QPATHTOF(data\phone_worn_co.paa)};
+            };
+        };
+
+        EGVAR(intel,textFunction) = QFUNC(setText);
+        // sizes are parts of the texture's height
+        class GVAR(pages) {
+            text[] = {"text_1"};
+            drawing = "";
+            font = "EtelkaMonospacePro";
+            color = "#141A0A";
+            sizes[] = {0.135, 0.10};
+            lineHeight = 1;
+            width = 0.98;
+            heights[] = {0.42};
+        };
+
+        class Attributes {
+            ATTRIBUTE_MODEL(heavy,slim);
+            ATTRIBUTE_TEXTURE(black,grey,worn);
+            ATTRIBUTE_STATE;
+            ATTRIBUTE_DISPLAY;
+        };
+    };
+
+    class GVAR(cassette): GVAR(base) {
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(cassette);
+        editorSubcategory = QGVAR(subcategory_devices);
+        editorPreview = QPATHTOF(data\preview_cassette.jpg);
+        model = QPATHTOF(data\cassette.p3d);
+
+        hiddenSelections[] = {"camo"};
+        hiddenSelectionsTextures[] = {
+            QPATHTOF(data\cassette_white_co.paa)
+        };
+
+        PROP_ANIMATIONS(1);
+        PROP_MODELS(compact,micro);
+        class GVAR(textures) {
+            class white {
+                textures[] = {QPATHTOF(data\cassette_white_co.paa)};
+            };
+            class red {
+                textures[] = {QPATHTOF(data\cassette_red_co.paa)};
+            };
+            class worn {
+                textures[] = {QPATHTOF(data\cassette_worn_co.paa)};
+            };
+        };
+
+        class Attributes {
+            ATTRIBUTE_MODEL(compact,micro);
+            ATTRIBUTE_TEXTURE(white,red,worn);
             ATTRIBUTE_STATE;
         };
     };
