@@ -244,6 +244,31 @@ propshots_fnc_aim = {
     uiSleep 3;
     ["aborting closes it", _prop animationSourcePhase "open" < 0.1, _prop animationSourcePhase "open"] call propshots_fnc_check;
     ["aborted intel is not found", !([player, _id] call mum_intel_fnc_hasBeenFoundByUnit)] call propshots_fnc_check;
+
+    // somebody else examines it as well: it only closes after both have stopped
+    private _somebody = (createGroup [civilian, true]) createUnit ["C_man_1", _prop modelToWorld [0, 1.5, 0], [], 0, "CAN_COLLIDE"];
+    _spawned pushBack _somebody;
+    [_prop, _somebody, "start"] call mum_intel_fnc_action_animate;
+    [_prop, player, [_id, "Examine", "BODY", 8]] call mum_intel_fnc_action_statement;
+    uiSleep 3;
+    closeDialog 0;
+    uiSleep 3;
+    ["stays open for the other one", _prop animationSourcePhase "open" > 0.9, _prop animationSourcePhase "open"] call propshots_fnc_check;
+    [_prop, _somebody, "stop"] call mum_intel_fnc_action_animate;
+    uiSleep 3;
+    ["closes after the last one", _prop animationSourcePhase "open" < 0.1, _prop animationSourcePhase "open"] call propshots_fnc_check;
+
+    // examined again while it still closes: it doesn't stay open
+    [_prop, player, "start"] call mum_intel_fnc_action_animate;
+    uiSleep 3;
+    [_prop, player, "stop"] call mum_intel_fnc_action_animate;
+    uiSleep 0.4;
+    [_prop, player, "start"] call mum_intel_fnc_action_animate;
+    uiSleep 1;
+    [_prop, player, "stop"] call mum_intel_fnc_action_animate;
+    uiSleep 3;
+    ["closes after a second look", _prop animationSourcePhase "open" < 0.1, _prop animationSourcePhase "open"] call propshots_fnc_check;
+
     [_prop, player, [_id, "Examine", "BODY", 3]] call mum_intel_fnc_action_statement;
     uiSleep 6;
     ["found intel", [player, _id] call mum_intel_fnc_hasBeenFoundByUnit] call propshots_fnc_check;
