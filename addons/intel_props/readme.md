@@ -43,7 +43,7 @@ Writing and Drawing only exist where there is room for them: journal, field pad,
 
 The photo and the laminated card turn over instead of opening: closed, the photo shows its picture and the card its back.
 
-A closed object opens while a player examines it as intel. It closes again when the player aborts, and stays open once the intel has been found.
+A closed object opens while a player examines it as intel. It closes again when the last player stops, and stays open once somebody has found the intel.
 
 
 ## Writing
