@@ -31,6 +31,9 @@ name = os.path.splitext(os.path.basename(job["p3d"]))[0]
 cfg = parse(open(os.path.join(os.path.dirname(job["p3d"]), "model.cfg")).read())
 anims = [{k: v[0] if isinstance(v, list) and v else v for k, v in a.items()}
          for a in cfg["cfgmodels"][name.lower()]["animations"].values() if isinstance(a, dict)]
+skeleton = cfg["cfgskeletons"][cfg["cfgmodels"][name.lower()]["skeletonname"][0].lower() if isinstance(cfg["cfgmodels"][name.lower()]["skeletonname"], list)
+                               else cfg["cfgmodels"][name.lower()]["skeletonname"].lower()]["skeletonbones"]
+parents = dict(zip(skeleton[::2], skeleton[1::2]))
 points = {n: p["pos"] for p in memory["points"] for n, weight in p["sel"].items() if weight}
 
 
@@ -53,8 +56,14 @@ def pose(sources):
             m = Matrix.Translation(p) @ Matrix.Rotation(-float(a["angle1"]) * t, 4, (q - p).normalized()) @ Matrix.Translation(-p)
         else:
             m = Matrix.Translation((q - p) * float(a["offset1"]) * t)
-        moves[a["selection"]] = m
-    return moves, hidden
+        moves[a["selection"]] = moves.get(a["selection"], Matrix()) @ m
+    total = {}
+    for bone in parents:
+        m, b = Matrix(), bone
+        while b:
+            m, b = moves.get(b, Matrix()) @ m, parents.get(b)
+        total[bone] = m
+    return total, hidden
 
 
 def material(kind, textures, normals):
@@ -99,7 +108,7 @@ for shot in job["shots"]:
         kind = next(k for k in KINDS if k in sels)
         if sels & hidden or kind not in shot["textures"]:
             continue
-        m = next((moves[s] for s in sels if s in moves), Matrix())
+        m = next((moves[s] for s in sorted(sels) if s in moves), Matrix())
         ids = []
         for i, _, u, v in f["verts"]:
             p = m @ to_blender(visual["points"][i]["pos"])

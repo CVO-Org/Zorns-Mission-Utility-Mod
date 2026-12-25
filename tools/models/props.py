@@ -101,6 +101,189 @@ class Lod:
                     faces=self.faces, tags=tags)
 
 
+# ---------- shapes ----------
+
+SIZE = 1024         # of every texture atlas, pixels
+
+
+def region(atlas, name):
+    x0, y0, x1, y1 = atlas[name]
+    return lambda s, t: ((x0 + 1 + (x1 - x0 - 2) * s) / SIZE, (y0 + 1 + (y1 - y0 - 2) * t) / SIZE)
+
+
+def outline(x0, x1, z0, z1, r, steps):
+    """Rounded rectangle: [(x, z, outward x, outward z)]."""
+    pts = []
+    for cx, cz, start in ((x1 - r, z1 - r, 0), (x0 + r, z1 - r, 90), (x0 + r, z0 + r, 180), (x1 - r, z0 + r, 270)):
+        for i in range(steps + 1):
+            a = math.radians(start + 90 * i / steps)
+            pts.append((cx + r * math.cos(a), cz + r * math.sin(a), math.cos(a), math.sin(a)))
+    return pts
+
+
+def slab(lod, x0, x1, z0, z1, y0, y1, r, steps, chamfer, top, bottom, side, look, sels):
+    """A flat plate with round corners. top, bottom, side: texture regions; the bottom is mirrored, so it reads right when turned over."""
+    ring = outline(x0, x1, z0, z1, r, steps)
+    uv = lambda f, x, z, mirror: f(*((1 - (x - x0) / (x1 - x0)) if mirror else (x - x0) / (x1 - x0), 1 - (z - z0) / (z1 - z0)))
+    c = chamfer
+    pts = lambda inset, y: [(x - nx * inset, y, z - nz * inset) for x, z, nx, nz in ring]
+    levels = [(pts(c, y0), -1), (pts(0, y0 + c), 0), (pts(0, y1 - c), 0), (pts(c, y1), 1)] if c else [(pts(0, y0), 0), (pts(0, y1), 0)]
+    lod.fan(levels[-1][0], (0, 1, 0), [uv(top, p[0], p[2], False) for p in levels[-1][0]], *look, sels)
+    lod.fan(levels[0][0], (0, -1, 0), [uv(bottom, p[0], p[2], True) for p in levels[0][0]], *look, sels)
+    n = len(ring)
+    for (low, ylow), (high, yhigh) in zip(levels, levels[1:]):
+        up = ylow + yhigh                                           # -1, 0, 1: chamfer below, side, chamfer above
+        for i in range(n):
+            j = (i + 1) % n
+            corner = [low[i], low[j], high[j], high[i]]
+            nrm = [(ring[k][2], up, ring[k][3]) for k in (i, j, j, i)]
+            lod.face(corner, nrm, [uv(side, p[0], p[2], False) for p in corner], *look, sels)
+
+
+def sheet(lod, xs, zs, height, thick, top, bottom, look, sels, mirror="z"):
+    """A sheet of paper over a grid. height(x, z): its lower side. The lower side is mirrored for turning it over: "x" to the left, "z" to the top."""
+    x0, x1, z0, z1 = xs[0], xs[-1], zs[0], zs[-1]
+    s, t = lambda x: (x - x0) / (x1 - x0), lambda z: 1 - (z - z0) / (z1 - z0)
+    under = (lambda x, z: bottom(s(x), 1 - t(z))) if mirror == "z" else (lambda x, z: bottom(1 - s(x), t(z)))
+
+    def normal(x, z, side):
+        d = 1e-4
+        return (-side * (height(x + d, z) - height(x - d, z)) / (2 * d), side, -side * (height(x, z + d) - height(x, z - d)) / (2 * d))
+    for a, b in zip(xs, xs[1:]):
+        for c, e in zip(zs, zs[1:]):
+            q = [(a, c), (b, c), (b, e), (a, e)]
+            for tri in ((0, 1, 2), (0, 2, 3)):
+                k = [q[i] for i in tri]
+                lod.face([(x, height(x, z) + thick, z) for x, z in k], [normal(x, z, 1) for x, z in k], [top(s(x), t(z)) for x, z in k], *look, sels)
+                lod.face([(x, height(x, z), z) for x, z in k], [normal(x, z, -1) for x, z in k], [under(x, z) for x, z in k], *look, sels)
+    edge = [((a, zs[0]), (b, zs[0]), (0, 0, -1)) for a, b in zip(xs, xs[1:])] + [((a, zs[-1]), (b, zs[-1]), (0, 0, 1)) for a, b in zip(xs, xs[1:])]
+    edge += [((xs[0], a), (xs[0], b), (-1, 0, 0)) for a, b in zip(zs, zs[1:])] + [((xs[-1], a), (xs[-1], b), (1, 0, 0)) for a, b in zip(zs, zs[1:])]
+    for (xa, za), (xb, zb), n in edge:
+        uv = [top(s(xa), t(za)), top(s(xb), t(zb))]
+        lod.face([(xa, height(xa, za), za), (xb, height(xb, zb), zb), (xb, height(xb, zb) + thick, zb), (xa, height(xa, za) + thick, za)],
+                 n, uv + uv[::-1], *look, sels)
+
+
+def overlay(lod, xs, zs, height, u, v, look, sels, down=False):
+    """A transparent face for writing. It shows the left u and the upper v of its texture. down: on the lower side of a part that turns over to the top."""
+    s = lambda x: u * (x - xs[0]) / (xs[-1] - xs[0])
+    t = lambda z: v * ((z - zs[0]) if down else (zs[-1] - z)) / (zs[-1] - zs[0])
+    for a, b in zip(xs, xs[1:]):
+        for c, e in zip(zs, zs[1:]):
+            for q in ([(a, c), (b, c), (b, e)], [(a, c), (b, e), (a, e)]):
+                lod.face([(x, height(x, z), z) for x, z in q], (0, -1 if down else 1, 0), [(s(x), t(z)) for x, z in q], *look, sels)
+
+
+# ---------- a whole prop ----------
+
+DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "addons", "intel_props", "data"))
+PREFIX = "zrn\\mum\\addons\\intel_props\\data\\"
+
+
+class Prop:
+    """
+    visual: function detail (1..3) -> Lod
+    boxes:  [(lo, hi, bone or None)] for collision, shadow and bullets
+    bones:  {bone: parent or ""}, those of the boxes first
+    axes:   {name: (from, to)}
+    moves:  {bone: [(axis, "rotation" or "translation", from, to (parts of "open"), value)]}
+    variants: {letter: [bones]}, hidden by the animation source hide_<letter>
+    """
+
+    def __init__(self, name, visual, boxes, bones, axes, moves, variants, sections, mass, action):
+        self.name, self.visual, self.boxes, self.bones, self.axes, self.moves = name, visual, boxes, bones, axes, moves
+        self.variants, self.sections, self.mass, self.action = variants, sections, mass, action
+
+    def solid(self, material="", component=True, shrink=0.0):
+        lod = Lod()
+        for k, (lo, hi, bone) in enumerate(self.boxes, 1):
+            m = [min(shrink, (b - a) / 4) for a, b in zip(lo, hi)]
+            lod.box([a + d for a, d in zip(lo, m)], [b - d for b, d in zip(hi, m)], "", material,
+                    ({f"Component{k:02d}"} if component else set()) | ({bone} if bone else set()))
+        return lod
+
+    def memory(self):
+        lod = Lod()
+        for name, (p, q) in self.axes.items():
+            lod.point(p, {name})
+            lod.point(q, {name + "_end"})
+        lod.point(self.action, {"action"})
+        for bone in self.bones:
+            lod.point((0, 0.001, 0), {bone})
+        return lod
+
+    def save(self):
+        auto = (("autocenter", "0"),)
+        lods = [self.visual(1).out(1, auto), self.visual(2).out(2), self.visual(3).out(3)]
+        lods.append(self.solid(component=False, shrink=0.0015).out(SHADOW, sharp=True))
+        lods.append(self.solid().out(GEOMETRY, auto + (("class", "house"), ("map", "hide")), self.mass, True))
+        lods.append(self.memory().out(MEMORY, uv=False))
+        lods.append(self.solid().out(VIEW_GEOMETRY, sharp=True))
+        lods.append(self.solid(PREFIX + "fire_paper.rvmat").out(FIRE_GEOMETRY, sharp=True))
+        os.makedirs(DATA, exist_ok=True)
+        mlod.save(dict(version=257, lods=lods), os.path.join(DATA, self.name + ".p3d"))
+
+    def cfg(self):
+        """The parts of model.cfg: skeleton and model."""
+        anims = []
+        for bone, moves in self.moves.items():
+            for i, (axis, kind, lo, hi, value) in enumerate(moves):
+                key = "angle" if kind == "rotation" else "offset"
+                anims.append(animation(f"{bone}_{i}", dict(type=f'"{kind}"', source='"open"', selection=f'"{bone}"', begin=f'"{axis}"', end=f'"{axis}_end"',
+                                                          memory=1, minValue=f"{lo:g}", maxValue=f"{hi:g}", **{key + "0": 0, key + "1": f"{value:.6g}"})))
+        for letter, bones in self.variants.items():
+            for bone in bones:
+                anims.append(animation(f"{bone}_hide", dict(type='"hide"', source=f'"hide_{letter}"', selection=f'"{bone}"',
+                                                            minValue=0, maxValue=1, hideValue=0.5)))
+        return cfg_part(self.name, ", ".join(f'"{b}", "{p}"' for b, p in self.bones.items()), self.sections, "\n".join(anims))
+
+
+def animation(name, values):
+    return f"            class {name} {{\n" + "".join(f"                {k} = {v};\n" for k, v in values.items()) + "            };"
+
+
+def cfg_part(name, bones, sections, anims):
+    skeleton = f"""    class mum_intel_props_{name}_skeleton: Default {{
+        skeletonBones[] = {{{bones}}};
+    }};
+"""
+    model = f"""    class {name}: Default {{
+        skeletonName = "mum_intel_props_{name}_skeleton";
+        sections[] = {{{", ".join(f'"{s}"' for s in sections)}}};
+        class Animations {{
+{anims}
+        }};
+    }};
+"""
+    return skeleton, model
+
+
+def write_model_cfg(name, part):
+    """All models of a folder share one model.cfg: every builder leaves its part in tools/models/cfg and writes the whole file again."""
+    parts = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cfg")
+    os.makedirs(parts, exist_ok=True)
+    for kind, text in zip(("skeleton", "model"), part):
+        write_text(os.path.join(parts, f"{name}.{kind}.hpp"), text)
+    read = lambda kind: "".join(open(os.path.join(parts, f), encoding="utf-8").read() for f in sorted(os.listdir(parts)) if f.endswith(f".{kind}.hpp"))
+    write_text(os.path.join(DATA, "model.cfg"), f"""// generated by tools/models, see the script with the name of the model
+class CfgSkeletons {{
+    class Default {{
+        isDiscrete = 1;
+        skeletonInherit = "";
+        skeletonBones[] = {{}};
+    }};
+{read("skeleton")}}};
+
+class CfgModels {{
+    class Default {{
+        sectionsInherit = "";
+        sections[] = {{}};
+        skeletonName = "";
+    }};
+{read("model")}}};
+""")
+
+
 # ---------- files ----------
 
 def write_text(path, text):
