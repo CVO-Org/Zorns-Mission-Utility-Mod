@@ -27,6 +27,7 @@ This mod contains several frameworks, tools and utilities that I have created in
 - [Intel System (WIP)](addons/intel/readme.md)
 - [Unhide-Layer-Action](addons/ula/readme.md)
 - [Team Management](addons/team/readme.md)
+- [Relative Positions (Eden tool)](addons/relpos/readme.md)
 - [Fonts](addons/fonts/readme.md)
 - [Commonly used Functions](addons/common/readme.md)
 

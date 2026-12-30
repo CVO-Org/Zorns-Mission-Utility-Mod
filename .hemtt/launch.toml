@@ -65,3 +65,6 @@ mission = "team.VR"
 workshop = [
     "1638341685", # DUI
 ]
+
+[autotest]
+mission = "autotest.VR"
