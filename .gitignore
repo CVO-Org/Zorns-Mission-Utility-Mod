@@ -7,3 +7,6 @@ hemtt.exe
 /releases
 
 .hemttprivatekey
+
+# tools\autotest.ps1 -Suite: the suites of one run, deleted after it
+/.hemtt/missions/*/suites.txt

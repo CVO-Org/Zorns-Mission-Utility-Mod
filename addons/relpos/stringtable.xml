@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="mum">
+    <Package name="relpos">
+        <Key ID="STR_mum_relpos_add">
+            <English>Add to List</English>
+            <German>Zur Liste hinzufügen</German>
+        </Key>
+        <Key ID="STR_mum_relpos_added">
+            <English>%1 added, %2 unknown: %3</English>
+            <German>%1 hinzugefügt, %2 unbekannt: %3</German>
+        </Key>
+        <Key ID="STR_mum_relpos_angle">
+            <English>Angle step</English>
+            <German>Winkelschritt</German>
+        </Key>
+        <Key ID="STR_mum_relpos_classes">
+            <English>Class List</English>
+            <German>Klassenliste</German>
+        </Key>
+        <Key ID="STR_mum_relpos_clear">
+            <English>Clear</English>
+            <German>Leeren</German>
+        </Key>
+        <Key ID="STR_mum_relpos_close">
+            <English>Close</English>
+            <German>Schließen</German>
+        </Key>
+        <Key ID="STR_mum_relpos_copied">
+            <English>Entries copied to the clipboard: %1</English>
+            <German>In die Zwischenablage kopierte Einträge: %1</German>
+        </Key>
+        <Key ID="STR_mum_relpos_copy">
+            <English>Copy All Saved</English>
+            <German>Alle gespeicherten kopieren</German>
+        </Key>
+        <Key ID="STR_mum_relpos_copyTip">
+            <English>Copies the entries of everything saved</English>
+            <German>Kopiert die Einträge von allem Gespeicherten</German>
+        </Key>
+        <Key ID="STR_mum_relpos_delPoint">
+            <English>Delete</English>
+            <German>Löschen</German>
+        </Key>
+        <Key ID="STR_mum_relpos_entry">
+            <English>Config entry</English>
+            <German>Config-Eintrag</German>
+        </Key>
+        <Key ID="STR_mum_relpos_entryTip">
+            <English>Name of the config property, e.g. ace_refuel_hooks</English>
+            <German>Name der Config-Eigenschaft, z. B. ace_refuel_hooks</German>
+        </Key>
+        <Key ID="STR_mum_relpos_format">
+            <English>Format</English>
+            <German>Format</German>
+        </Key>
+        <Key ID="STR_mum_relpos_formatList">
+            <English>Config, list of positions</English>
+            <German>Config, Liste von Positionen</German>
+        </Key>
+        <Key ID="STR_mum_relpos_formatSingle">
+            <English>Config, single position</English>
+            <German>Config, einzelne Position</German>
+        </Key>
+        <Key ID="STR_mum_relpos_help">
+            <English>Left click: place\nLeft drag on an axis: move\nLeft drag on a ring: turn the object\nRight drag: rotate view\nMiddle drag or Shift + right drag: move view\nWheel: zoom</English>
+            <German>Linksklick: platzieren\nLinks an Achse ziehen: verschieben\nLinks an Ring ziehen: Objekt drehen\nRechts ziehen: Ansicht drehen\nMitte oder Umschalt + Rechts ziehen: Ansicht verschieben\nMausrad: Zoom</German>
+        </Key>
+        <Key ID="STR_mum_relpos_mode">
+            <English>Positions per</English>
+            <German>Positionen pro</German>
+        </Key>
+        <Key ID="STR_mum_relpos_modeClass">
+            <English>Class</English>
+            <German>Klasse</German>
+        </Key>
+        <Key ID="STR_mum_relpos_modeModel">
+            <English>Model (p3d)</English>
+            <German>Modell (p3d)</German>
+        </Key>
+        <Key ID="STR_mum_relpos_modeTip">
+            <English>Model: the positions count for all classes with the same model</English>
+            <German>Modell: Die Positionen gelten für alle Klassen mit demselben Modell</German>
+        </Key>
+        <Key ID="STR_mum_relpos_modelClasses">
+            <English>%1 (classes: %2)</English>
+            <German>%1 (Klassen: %2)</German>
+        </Key>
+        <Key ID="STR_mum_relpos_newPoint">
+            <English>New</English>
+            <German>Neu</German>
+        </Key>
+        <Key ID="STR_mum_relpos_newPointTip">
+            <English>The next click on the model adds another position</English>
+            <German>Der nächste Klick auf das Modell fügt eine weitere Position hinzu</German>
+        </Key>
+        <Key ID="STR_mum_relpos_next">
+            <English>Save &amp; Next</English>
+            <German>Speichern &amp; Weiter</German>
+        </Key>
+        <Key ID="STR_mum_relpos_nextClick">
+            <English>Click on the model to place the new position</English>
+            <German>Klick auf das Modell setzt die neue Position</German>
+        </Key>
+        <Key ID="STR_mum_relpos_noClass">
+            <English>No class selected</English>
+            <German>Keine Klasse gewählt</German>
+        </Key>
+        <Key ID="STR_mum_relpos_noSurface">
+            <English>No surface under the cursor</English>
+            <German>Keine Oberfläche unter dem Mauszeiger</German>
+        </Key>
+        <Key ID="STR_mum_relpos_nothingSaved">
+            <English>Nothing saved yet</English>
+            <German>Noch nichts gespeichert</German>
+        </Key>
+        <Key ID="STR_mum_relpos_object">
+            <English>Object class</English>
+            <German>Objektklasse</German>
+        </Key>
+        <Key ID="STR_mum_relpos_objectTip">
+            <English>Classname of the object to attach. Empty: a point</English>
+            <German>Klassenname des Objekts zum Anhängen. Leer: ein Punkt</German>
+        </Key>
+        <Key ID="STR_mum_relpos_onlyLocal">
+            <English>This tool does not work in multiplayer</English>
+            <German>Dieses Werkzeug funktioniert nicht im Multiplayer</German>
+        </Key>
+        <Key ID="STR_mum_relpos_paste">
+            <English>Paste List from Clipboard</English>
+            <German>Liste aus Zwischenablage einfügen</German>
+        </Key>
+        <Key ID="STR_mum_relpos_pasteTip">
+            <English>Classnames or paths of models (.p3d), separated by commas, spaces or lines. Quotes and brackets are ignored.</English>
+            <German>Klassennamen oder Pfade von Modellen (.p3d), getrennt durch Kommas, Leerzeichen oder Zeilen. Anführungszeichen und Klammern werden ignoriert.</German>
+        </Key>
+        <Key ID="STR_mum_relpos_pitch">
+            <English>Pitch</English>
+            <German>Neigung</German>
+        </Key>
+        <Key ID="STR_mum_relpos_previous">
+            <English>Previous</English>
+            <German>Zurück</German>
+        </Key>
+        <Key ID="STR_mum_relpos_remove">
+            <English>Remove</English>
+            <German>Entfernen</German>
+        </Key>
+        <Key ID="STR_mum_relpos_roll">
+            <English>Roll</English>
+            <German>Rollen</German>
+        </Key>
+        <Key ID="STR_mum_relpos_search">
+            <English>Search</English>
+            <German>Suche</German>
+        </Key>
+        <Key ID="STR_mum_relpos_searchTip">
+            <English>Part of the name or classname, at least 3 characters</English>
+            <German>Teil des Namens oder Klassennamens, mindestens 3 Zeichen</German>
+        </Key>
+        <Key ID="STR_mum_relpos_step">
+            <English>Step</English>
+            <German>Schritt</German>
+        </Key>
+        <Key ID="STR_mum_relpos_title">
+            <English>Relative Positions</English>
+            <German>Relative Positionen</German>
+        </Key>
+        <Key ID="STR_mum_relpos_yaw">
+            <English>Yaw</English>
+            <German>Drehung</German>
+        </Key>
+    </Package>
+</Project>
