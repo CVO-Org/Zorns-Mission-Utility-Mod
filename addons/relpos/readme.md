@@ -3,7 +3,7 @@
 Eden Editor tool to find positions on vehicles and other objects and export them for configs and scripts. Works through a whole list of classes.
 
 ## How to Use
-1. Eden menu bar > `Tools` > `Relative Positions`. Objects that are selected in Eden are the start of the list.
+1. Eden menu bar > `Tools` > `Relative Positions`. Objects that are selected in Eden are added to the list, every time the tool is opened.
 2. Fill the class list: copy classnames or paths of models (`.p3d`) to the clipboard and `Paste List from Clipboard` (commas, spaces, lines or an SQF array), or search and add single classes.
 3. Enter the name of the config property. For a point leave `Object class` empty, for something that is attached enter its classname.
 4. Click on the model to place the position, then fine-tune it with the buttons or typed values. `New` adds another position to the same class.
@@ -13,8 +13,9 @@ Eden Editor tool to find positions on vehicles and other objects and export them
 |---|---|
 | Left click | place |
 | Left drag on an axis | move along the axis |
+| Left drag on a ring | turn the object: pitch red, roll green, yaw blue |
 | Right drag | rotate the view |
-| Middle drag | move the view |
+| Middle drag or Shift + right drag | move the view |
 | Wheel | zoom |
 
 ## Positions per Class or per Model

@@ -36,10 +36,12 @@ if (isNil QGVAR(session)) then {
     uiNamespace setVariable [QGVAR(session), GVAR(session)];
 };
 
-// start with what is selected in Eden
-if (is3DEN && { (GVAR(session) get "classes") isEqualTo [] }) then {
-    private _selected = (get3DENSelected "object") apply { typeOf _x };
-    GVAR(session) set ["classes", _selected arrayIntersect _selected];
+// add what is selected in Eden and start with the first new class
+if (is3DEN) then {
+    private _classes = GVAR(session) get "classes";
+    private _count = count _classes;
+    { _classes pushBackUnique typeOf _x } forEach (get3DENSelected "object");
+    if (count _classes > _count) then { GVAR(session) set ["index", _count] };
 };
 
 (findDisplay ([46, 313] select is3DEN)) createDisplay QGVAR(display);

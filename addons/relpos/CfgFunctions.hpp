@@ -16,7 +16,9 @@ class CfgFunctions {
             class getModelPath {};
             class getModelClasses {};
             class getAxisOffset {};
-            class getAxisAt {};
+            class getHandleAt {};
+            class getRing {};
+            class getRingAngle {};
             class dragStart {};
             class dragMove {};
             class placeAt {};

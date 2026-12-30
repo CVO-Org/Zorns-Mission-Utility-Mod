@@ -10,9 +10,23 @@ private _fnc_shot = {
     uiSleep 2;
 };
 
+// what is selected in Eden goes into the list, also when the list is not empty
+private _entities = ["C_Hatchback_01_F", "C_Hatchback_01_F", "C_SUV_01_F"] apply { create3DENEntity ["Object", _x, [20 + 10 * random 5, 20, 0]] };
+set3DENSelected (_entities select [0, 2]);
 call mum_relpos_fnc_open;
 uiSleep 1;
 private _session = mum_relpos_session;
+private _selection = [+(_session get "classes"), _session get "index"];
+(uiNamespace getVariable "mum_relpos_display") closeDisplay 2;
+uiSleep 1;
+set3DENSelected _entities;
+call mum_relpos_fnc_open;
+uiSleep 1;
+_selection append [+(_session get "classes"), _session get "index", typeOf mum_relpos_target];
+uiNamespace setVariable ["relpos_selection", _selection];
+delete3DENEntities _entities;
+(_session get "classes") resize 0;
+[0] call mum_relpos_fnc_showClass;
 
 // a list as it is copied from a script, with a class that doesn't exist and a wrong case
 ["[""C_Van_01_fuel_F"", ""b_truck_01_fuel_f"",
@@ -87,15 +101,53 @@ private _drags = [];
     private _fnc_screen = { worldToScreen ASLToAGL (mum_relpos_target modelToWorldWorld (_before vectorAdd (_x vectorMultiply _this))) };
     private _from = (_length * 0.6) call _fnc_screen;
     private _to = (_length * 0.6 + 0.3) call _fnc_screen;
-    private _axis = [_from] call mum_relpos_fnc_getAxisAt;
+    private _axis = [_from] call mum_relpos_fnc_getHandleAt;
     private _held = [_from] call mum_relpos_fnc_dragStart;
     if (_held) then { [_to] call mum_relpos_fnc_dragMove };
     private _after = +((call mum_relpos_fnc_getPoints) select 1 select 0);
     if (_forEachIndex isEqualTo 2) then { "drag" call _fnc_shot };
-    mum_relpos_axisDrag = [];
+    mum_relpos_handleDrag = [];
     _drags pushBack [_axis, _held, _after vectorDiff _before];
 } forEach _axes;
 uiNamespace setVariable ["relpos_drags", _drags];
+
+// every ring of an object: turn it by 25 degrees. The last one again, seen from the side
+_session set ["object", "Land_CampingChair_V1_F"];
+[1] call mum_relpos_fnc_showClass;
+mum_relpos_active = 1;
+call mum_relpos_fnc_refresh;
+private _turns = [];
+{
+    _x params ["_ring", "_elevation"];
+    mum_relpos_view set [2, _elevation];
+    call mum_relpos_fnc_updateCamera;
+    uiSleep 0.5;
+    private _point = (call mum_relpos_fnc_getPoints) select 1;
+    _point set [1, [20, 30, 170]];
+    call mum_relpos_fnc_refresh;
+    ([_ring, _point select 1] call mum_relpos_fnc_getRing) params ["", "_zero", "_quarter"];
+    private _radius = (mum_relpos_view select 0) * 0.16;
+    private _fnc_onRing = {
+        mum_relpos_target modelToWorldWorld ((_point select 0) vectorAdd (_zero vectorMultiply (_radius * cos _this)) vectorAdd (_quarter vectorMultiply (_radius * sin _this)))
+    };
+    // from the side that faces the camera, where no other handle is in front
+    private _angles = [];
+    for "_angle" from 0 to 355 step 5 do { _angles pushBack [getPosASL mum_relpos_camera vectorDistance ((_angle + 12) call _fnc_onRing), _angle] };
+    _angles sort true;
+    private _found = _angles findIf { ([worldToScreen ASLToAGL ((_x select 1) call _fnc_onRing)] call mum_relpos_fnc_getHandleAt) isEqualTo _ring };
+    private _held = false;
+    if (_found >= 0) then {
+        private _angle = _angles select _found select 1;
+        _held = [worldToScreen ASLToAGL (_angle call _fnc_onRing)] call mum_relpos_fnc_dragStart;
+        private _to = worldToScreen ASLToAGL ((_angle + 25) call _fnc_onRing);
+        if (_held) then { [_to] call mum_relpos_fnc_dragMove };
+    };
+    _turns pushBack [_ring, _elevation, _held, +(_point select 1)];
+    if (_forEachIndex isEqualTo 2) then { "ring" call _fnc_shot };
+    mum_relpos_handleDrag = [];
+} forEach [[3, 20], [4, 20], [5, 20], [5, 0]];
+uiNamespace setVariable ["relpos_turns", _turns];
+_session set ["object", ""];
 
 // per model: two classes with the same one, the path of a model with classes and of one without
 private _tree = "a3\plants_f\tree\t_populusn3s_f.p3d";

@@ -2,16 +2,16 @@
 
 /*
 * Author: Zorn
-* Which axis of the active position is at a screen position.
+* Which handle of the active position is at a screen position: an axis or, for an object, a ring.
 *
 * Arguments:
 * 0: Screen position <ARRAY>
 *
 * Return Value:
-* 0: x, 1: y, 2: z, -1: none <NUMBER>
+* 0: x, 1: y, 2: z, 3: pitch, 4: roll, 5: yaw, -1: none <NUMBER>
 *
 * Example:
-* [getMousePosition] call mum_relpos_fnc_getAxisAt
+* [getMousePosition] call mum_relpos_fnc_getHandleAt
 *
 * Public: No
 */
@@ -47,5 +47,26 @@ private _bestDistance = 10; // pixels
         _bestDistance = _distance;
     };
 } forEach AXES;
+
+if ((GVAR(session) get "object") isEqualTo "") exitWith { _best };
+
+for "_index" from 3 to 5 do {
+    ([_index, _point select 1] call FUNC(getRing)) params ["", "_zero", "_quarter"];
+    private _last = [];
+    for "_angle" from 0 to 360 step RING_STEP do {
+        private _next = (_offset vectorAdd (_zero vectorMultiply (RING_RADIUS * cos _angle)) vectorAdd (_quarter vectorMultiply (RING_RADIUS * sin _angle))) call _toScreen;
+        if (_next isNotEqualTo []) then { _next = _next call _fnc_toPixels };
+        if (_last isNotEqualTo [] && { _next isNotEqualTo [] }) then {
+            private _line = _next vectorDiff _last;
+            private _along = ((_mouse vectorDiff _last) vectorDotProduct _line) / ((_line vectorDotProduct _line) max 0.001);
+            private _distance = _mouse vectorDistance (_last vectorAdd (_line vectorMultiply (_along max 0 min 1)));
+            if (_distance < _bestDistance) then {
+                _best = _index;
+                _bestDistance = _distance;
+            };
+        };
+        _last = _next;
+    };
+};
 
 _best

@@ -97,7 +97,7 @@ class GVAR(display) {
         };
         class help: ctrlStaticMulti {
             text = CSTRING(help);
-            x = L_X(2); y = P_Y(149); w = P_W(58); h = P_H(26);
+            x = L_X(2); y = P_Y(149); w = P_W(58); h = P_H(38);
         };
 
         // right: the current class

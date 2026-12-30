@@ -62,8 +62,8 @@
             <German>Config, einzelne Position</German>
         </Key>
         <Key ID="STR_mum_relpos_help">
-            <English>Left click: place\nLeft drag on an axis: move\nRight drag: rotate view\nMiddle drag: move view\nWheel: zoom</English>
-            <German>Linksklick: platzieren\nLinks an Achse ziehen: verschieben\nRechts ziehen: Ansicht drehen\nMitte ziehen: Ansicht verschieben\nMausrad: Zoom</German>
+            <English>Left click: place\nLeft drag on an axis: move\nLeft drag on a ring: turn the object\nRight drag: rotate view\nMiddle drag or Shift + right drag: move view\nWheel: zoom</English>
+            <German>Linksklick: platzieren\nLinks an Achse ziehen: verschieben\nLinks an Ring ziehen: Objekt drehen\nRechts ziehen: Ansicht drehen\nMitte oder Umschalt + Rechts ziehen: Ansicht verschieben\nMausrad: Zoom</German>
         </Key>
         <Key ID="STR_mum_relpos_mode">
             <English>Positions per</English>

@@ -51,3 +51,5 @@
 // handles of the active position: length in m, grows with the distance of the camera
 #define AXES [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
 #define AXIS_LENGTH ((GVAR(view) select 0) * 0.12)
+#define RING_RADIUS ((GVAR(view) select 0) * 0.16)
+#define RING_STEP 10

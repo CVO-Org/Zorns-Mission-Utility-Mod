@@ -110,5 +110,21 @@
         };
         [format ["%1 classes covered by %2", count _all, count _users], _uncovered, []] call autotest_fnc_checkEqual;
         ["every one of them in the export", _users findIf { !(("class " + _x + ": ") in _export) }, -1] call autotest_fnc_checkEqual;
+    }],
+
+    ["Eden selection goes into the list", {
+        [
+            "first new class shown, each once", uiNamespace getVariable "relpos_selection",
+            [["C_Hatchback_01_F"], 0, ["C_Hatchback_01_F", "C_SUV_01_F"], 1, "C_SUV_01_F"]
+        ] call autotest_fnc_checkEqual;
+    }],
+
+    ["Rings turn the object", {
+        private _expected = [[45, 30, 170], [20, 55, 170], [20, 30, -165], [20, 30, -165]];
+        {
+            _x params ["_ring", "_elevation", "_held", "_rotation"];
+            private _error = _rotation distance (_expected select _forEachIndex);
+            [format ["ring %1, camera at %2 degrees", _ring, _elevation], _held && { _error < 1.1 }, [_held, _rotation]] call autotest_fnc_check;
+        } forEach (uiNamespace getVariable ["relpos_turns", []]);
     }]
 ]

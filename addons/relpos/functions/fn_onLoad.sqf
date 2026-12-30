@@ -24,7 +24,7 @@ GVAR(helpers) = [];
 GVAR(active) = 0;
 GVAR(view) = [10, 150, 20, [0, 0, 0]]; // distance, bearing, elevation, focus in the space of the target
 GVAR(drag) = [];
-GVAR(axisDrag) = [];
+GVAR(handleDrag) = [];
 
 // in the air, away from everything in the mission
 private _middle = [worldSize / 2, worldSize / 2];
